@@ -15,6 +15,8 @@ type Post struct {
 	Title     string
 	Content   string
 	CreatedAt time.Time
+	Likes     int
+	Dislikes  int
 }
 
 type Comment struct {
@@ -23,9 +25,29 @@ type Comment struct {
 	PostID    int
 	Content   string
 	CreatedAt time.Time
+	Likes     int
+	Dislikes  int
 }
 
 type Category struct {
 	ID   int
 	Name string
+}
+
+type Session struct {
+	ID        string
+	UserID    int
+	ExpiresAt time.Time
+}
+
+type PostReaction struct {
+	UserID int
+	PostID int
+	Value  int
+}
+
+type CommentReaction struct {
+	UserID    int
+	CommentID int
+	Value     int
 }
