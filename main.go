@@ -3,7 +3,7 @@ package main
 import (
 	"log"
 
-	"gitea.kood.tech/alinarebnitskaya/forum/db"
+	"forum/db"
 )
 
 func main() {
