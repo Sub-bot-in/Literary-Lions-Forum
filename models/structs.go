@@ -1,0 +1,53 @@
+package models
+
+import "time"
+
+type User struct {
+	ID           int
+	Email        string
+	Username     string
+	PasswordHash string
+}
+
+type Post struct {
+	ID        int
+	UserID    int
+	Title     string
+	Content   string
+	CreatedAt time.Time
+	Likes     int
+	Dislikes  int
+}
+
+type Comment struct {
+	ID        int
+	UserID    int
+	PostID    int
+	Content   string
+	CreatedAt time.Time
+	Likes     int
+	Dislikes  int
+}
+
+type Category struct {
+	ID   int
+	Name string
+}
+
+type Session struct {
+	ID        string
+	UserID    int
+	ExpiresAt time.Time
+}
+
+type PostReaction struct {
+	UserID int
+	PostID int
+	Value  int
+}
+
+type CommentReaction struct {
+	UserID    int
+	CommentID int
+	Value     int
+}
