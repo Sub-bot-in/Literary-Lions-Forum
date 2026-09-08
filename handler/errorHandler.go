@@ -1,0 +1,33 @@
+package handler
+
+import (
+	"errors"
+	m "forum/models"
+	"net/http"
+)
+
+type AppHandler func(http.ResponseWriter, *http.Request) error
+
+func GlobalErrorHandler(h AppHandler) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if err := h(w, r); err != nil {
+			HandleError(w, err)
+		}
+	}
+}
+
+func HandleError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, m.ErrUserNotFound):
+		http.Error(w, "user not found", http.StatusNotFound)
+
+	case errors.Is(err, m.ErrInvalidCredentials):
+		http.Error(w, "invalid credentials", http.StatusUnauthorized)
+
+	case errors.Is(err, m.ErrInternalIssue):
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+
+	default:
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+	}
+}
