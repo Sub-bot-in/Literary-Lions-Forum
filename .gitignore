@@ -1,1 +1,24 @@
+# Shortened version of https://www.toptal.com/developers/gitignore/api/linux,visualstudiocode
+# Edit at https://www.toptal.com/developers/gitignore?templates=linux,visualstudiocode
+
+
+# KDE directory preferences
+.directory
+
+### VisualStudioCode ###
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+
+# Local History for Visual Studio Code
+.history/
+
+# binaries
+*.out
+out
+
+# our custom stuff to ignore
 *.db
