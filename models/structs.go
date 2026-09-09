@@ -9,6 +9,12 @@ type User struct {
 	PasswordHash string
 }
 
+type UserRegisterInput struct {
+	Email    string
+	Username string
+	Password string
+}
+
 type Post struct {
 	ID        int
 	UserID    int
