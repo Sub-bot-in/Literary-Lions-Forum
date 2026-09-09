@@ -2,7 +2,7 @@ package service
 
 import "forum/repository"
 
-func NewActorService(repo repository.UserRepository) *UserService {
+func NewUserService(repo repository.UserRepository) *UserService {
 	return &UserService{
 		repo: repo,
 	}

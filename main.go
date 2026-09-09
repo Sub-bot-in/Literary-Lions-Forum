@@ -1,9 +1,15 @@
 package main
 
 import (
+	"fmt"
 	"log"
+	"net/http"
+	"time"
 
 	"forum/db"
+	h "forum/handler"
+	r "forum/repository"
+	s "forum/service"
 )
 
 func main() {
@@ -19,4 +25,33 @@ func main() {
 	}
 
 	log.Println("Database initialized successfully")
+
+	// repository получает database
+	userRepo := r.NewUserRepository(database)
+
+	// service получает repository
+	userService := s.NewUserService(userRepo)
+
+	// handler получает service
+	userHandler := h.NewUserHandler(userService)
+
+	mux := http.NewServeMux()
+
+	mux.HandleFunc(
+		"POST /forum/account",
+		h.GlobalErrorHandler(userHandler.CreateAccount),
+	)
+
+	srv := &http.Server{
+		Addr:         ":8080",
+		Handler:      mux,
+		ReadTimeout:  5 * time.Second,
+		WriteTimeout: 10 * time.Second,
+		IdleTimeout:  60 * time.Second,
+	}
+
+	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		errMsg := fmt.Sprintf("Server error: %v", err)
+		log.Fatal(errMsg)
+	}
 }
