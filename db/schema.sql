@@ -1,16 +1,22 @@
 CREATE TABLE IF NOT EXISTS users (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
-	email TEXT NOT NULL UNIQUE COLLATE NOCASE,
-	username TEXT NOT NULL UNIQUE COLLATE NOCASE,
-	password_hash TEXT NOT NULL
+	email TEXT NOT NULL UNIQUE COLLATE NOCASE CHECK (
+	    length(trim(email)) > 2 AND length(email) <= 254
+	),
+	username TEXT NOT NULL UNIQUE COLLATE NOCASE CHECK (
+	    length(trim(username)) > 1 AND length(username) <= 32
+	),
+	password_hash TEXT NOT NULL --CHECK (length(password_hash) = 60) --if we'll use bcrypt
 );
 
 CREATE TABLE IF NOT EXISTS posts (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	user_id INTEGER NOT NULL,
-	title TEXT NOT NULL CHECK (TRIM(title) != ''),
-	content TEXT NOT NULL CHECK (TRIM(content) != ''),
-	created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+	title TEXT NOT NULL CHECK (
+	    length(trim(title)) > 0 AND length(title) <= 200
+	),
+	content TEXT NOT NULL CHECK (length(content) <= 10000),
+	created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
 
 	FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
@@ -19,8 +25,8 @@ CREATE TABLE IF NOT EXISTS comments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
     post_id INTEGER NOT NULL,
-    content TEXT NOT NULL CHECK (TRIM(content) != ''),
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    content TEXT NOT NULL CHECK (length(content) <= 3000),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
 
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
