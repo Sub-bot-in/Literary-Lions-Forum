@@ -26,21 +26,16 @@ func main() {
 
 	log.Println("Database initialized successfully")
 
-	// repository получает database
 	userRepo := r.NewUserRepository(database)
 
-	// service получает repository
 	userService := s.NewUserService(userRepo)
 
-	// handler получает service
 	userHandler := h.NewUserHandler(userService)
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc(
-		"POST /forum/account",
-		h.GlobalErrorHandler(userHandler.CreateAccount),
-	)
+	mux.HandleFunc("POST /forum/account", h.GlobalErrorHandler(userHandler.CreateAccount))
+	//	mux.HandleFunc("GET /forum", h.GlobalErrorHandler(userHandler.CreateAccount))
 
 	srv := &http.Server{
 		Addr:         ":8080",
