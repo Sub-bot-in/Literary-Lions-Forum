@@ -35,8 +35,9 @@ func main() {
 
 	mux := http.NewServeMux()
 
+	mux.HandleFunc("GET /forum", h.AuthPage)
 	mux.HandleFunc("POST /forum/account", h.GlobalErrorHandler(userHandler.CreateAccount))
-	mux.HandleFunc("GET /forum/login", h.GlobalErrorHandler(userHandler.Login))
+	mux.HandleFunc("POST /forum/login", h.GlobalErrorHandler(userHandler.Login))
 
 	srv := &http.Server{
 		Addr:         ":8080",
