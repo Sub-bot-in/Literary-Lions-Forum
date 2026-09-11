@@ -28,7 +28,7 @@ func (s *UserService) CreateUser(user m.UserRegisterInput, ctx context.Context) 
 	user.Email = strings.TrimSpace(user.Email)
 	user.Username = strings.TrimSpace(user.Username)
 
-	err := s.ValidateRegistation(user, ctx)
+	err := s.ValidateRegistration(user, ctx)
 	if err != nil {
 		return m.User{}, err
 	}
@@ -46,7 +46,7 @@ func (s *UserService) CreateUser(user m.UserRegisterInput, ctx context.Context) 
 	return createdUser, nil
 }
 
-func (s *UserService) ValidateRegistation(user m.UserRegisterInput, ctx context.Context) error {
+func (s *UserService) ValidateRegistration(user m.UserRegisterInput, ctx context.Context) error {
 
 	if user.Email == "" {
 		return fmt.Errorf("%w: email cannot be empty", m.ErrBadRequest)

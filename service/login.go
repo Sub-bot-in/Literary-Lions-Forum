@@ -29,6 +29,7 @@ func (s *UserService) Login(login, password string, ctx context.Context) (m.User
 		[]byte(user.PasswordHash),
 		[]byte(password),
 	)
+
 	if err != nil {
 		return m.User{}, m.ErrInvalidCredentials
 	}
