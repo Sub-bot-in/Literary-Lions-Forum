@@ -9,6 +9,23 @@ type User struct {
 	PasswordHash string
 }
 
+type UserRegisterInput struct {
+	Email    string `json:"email"`
+	Username string `json:"username"`
+	Password string `json:"password"`
+}
+
+type LoginInput struct {
+	Login    string `json:"login"` // email or username
+	Password string `json:"password"`
+}
+
+type UserResponse struct {
+	ID       int    `json:"id"`
+	Email    string `json:"email"`
+	Username string `json:"username"`
+}
+
 type Post struct {
 	ID        int
 	UserID    int
