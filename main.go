@@ -25,6 +25,7 @@ func main() {
 	}
 
 	log.Println("Database initialized successfully")
+	log.Println("Server started :8080")
 
 	userRepo := r.NewUserRepository(database)
 
@@ -35,7 +36,7 @@ func main() {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("POST /forum/account", h.GlobalErrorHandler(userHandler.CreateAccount))
-	//	mux.HandleFunc("GET /forum", h.GlobalErrorHandler(userHandler.CreateAccount))
+	mux.HandleFunc("GET /forum/login", h.GlobalErrorHandler(userHandler.Login))
 
 	srv := &http.Server{
 		Addr:         ":8080",
