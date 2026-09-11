@@ -5,16 +5,11 @@ import (
 	"errors"
 	"fmt"
 	m "forum/models"
-	r "forum/repository"
 	"net/mail"
 	"strings"
 
 	"golang.org/x/crypto/bcrypt"
 )
-
-type UserService struct {
-	repo r.UserRepository
-}
 
 func HashPassword(password string) (string, error) {
 	hashedPassword, err := bcrypt.GenerateFromPassword(

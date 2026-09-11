@@ -1,6 +1,13 @@
 package service
 
-import "forum/repository"
+import (
+	"forum/repository"
+	r "forum/repository"
+)
+
+type UserService struct {
+	repo r.UserRepository
+}
 
 func NewUserService(repo repository.UserRepository) *UserService {
 	return &UserService{

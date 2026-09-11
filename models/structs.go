@@ -15,6 +15,11 @@ type UserRegisterInput struct {
 	Password string `json:"password"`
 }
 
+type LoginInput struct {
+	Login    string `json:"login"` // email or username
+	Password string `json:"password"`
+}
+
 type UserResponse struct {
 	ID       int    `json:"id"`
 	Email    string `json:"email"`
