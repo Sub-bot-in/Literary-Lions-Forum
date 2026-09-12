@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE users (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	email TEXT NOT NULL UNIQUE COLLATE NOCASE CHECK (
 		length(email) > 2 AND length(email) <= 254
@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
 	password_hash TEXT NOT NULL CHECK (length(password_hash) == 60)
 );
 
-CREATE TABLE IF NOT EXISTS posts (
+CREATE TABLE posts (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	user_id INTEGER NOT NULL,
 	title TEXT NOT NULL CHECK (
@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS posts (
 	FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS comments (
+CREATE TABLE comments (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	user_id INTEGER NOT NULL,
 	post_id INTEGER NOT NULL,
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS comments (
 	FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS categories (
+CREATE TABLE categories (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	name TEXT NOT NULL COLLATE NOCASE UNIQUE CHECK (
 		length(name) > 0 AND length(name) <= 50
@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS categories (
 	)
 );
 
-CREATE TABLE IF NOT EXISTS sessions (
+CREATE TABLE sessions (
 	id TEXT PRIMARY KEY NOT NULL CHECK (
 		length(id) > 0 AND id = trim(id, char(32,9,10,13))
 	),
@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 	FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS post_categories (
+CREATE TABLE post_categories (
 	post_id INTEGER NOT NULL,
 	category_id INTEGER NOT NULL,
 
@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS post_categories (
 	FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS post_reactions (
+CREATE TABLE post_reactions (
 	post_id INTEGER NOT NULL,
 	user_id INTEGER NOT NULL,
 	value INTEGER NOT NULL CHECK (value IN (-1, 1)),
@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS post_reactions (
 	FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS comment_reactions (
+CREATE TABLE comment_reactions (
 	comment_id INTEGER NOT NULL,
 	user_id INTEGER NOT NULL,
 	value INTEGER NOT NULL CHECK (value IN (-1, 1)),
@@ -88,11 +88,11 @@ CREATE TABLE IF NOT EXISTS comment_reactions (
 	FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS idx_posts_user ON posts(user_id);
-CREATE INDEX IF NOT EXISTS idx_comments_post ON comments(post_id);
-CREATE INDEX IF NOT EXISTS idx_comments_user ON comments(user_id);
-CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
-CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
-CREATE INDEX IF NOT EXISTS idx_post_categories_cat ON post_categories(category_id);
-CREATE INDEX IF NOT EXISTS idx_post_reactions_user ON post_reactions(user_id);
-CREATE INDEX IF NOT EXISTS idx_comment_reactions_user ON comment_reactions(user_id);
+CREATE INDEX idx_posts_user ON posts(user_id);
+CREATE INDEX idx_comments_post ON comments(post_id);
+CREATE INDEX idx_comments_user ON comments(user_id);
+CREATE INDEX idx_sessions_user ON sessions(user_id);
+CREATE INDEX idx_sessions_expires ON sessions(expires_at);
+CREATE INDEX idx_post_categories_cat ON post_categories(category_id);
+CREATE INDEX idx_post_reactions_user ON post_reactions(user_id);
+CREATE INDEX idx_comment_reactions_user ON comment_reactions(user_id);
