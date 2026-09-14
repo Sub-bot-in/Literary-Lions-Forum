@@ -5,11 +5,13 @@ import (
 )
 
 type UserHandler struct {
-	service *service.UserService
+	service        *service.UserService
+	sessionService *service.SessionService
 }
 
-func NewUserHandler(service *service.UserService) *UserHandler {
+func NewUserHandler(userService *service.UserService, sessionService *service.SessionService) *UserHandler {
 	return &UserHandler{
-		service: service,
+		service:        userService,
+		sessionService: sessionService,
 	}
 }

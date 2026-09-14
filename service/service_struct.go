@@ -18,3 +18,9 @@ func NewUserService(repo repository.UserRepository) *UserService {
 		repo: repo,
 	}
 }
+
+func NewSessionService(repo repository.SessionRepository) *SessionService {
+	return &SessionService{
+		repo: repo,
+	}
+}

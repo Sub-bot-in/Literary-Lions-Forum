@@ -28,10 +28,12 @@ func main() {
 	log.Println("Server started :8080")
 
 	userRepo := r.NewUserRepository(database)
+	sessionRepo := r.NewSessionRepository(database)
 
 	userService := s.NewUserService(userRepo)
+	sessionService := s.NewSessionService(sessionRepo)
 
-	userHandler := h.NewUserHandler(userService)
+	userHandler := h.NewUserHandler(userService, sessionService)
 
 	mux := http.NewServeMux()
 

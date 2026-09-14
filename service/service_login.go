@@ -11,6 +11,9 @@ import (
 func (s *UserService) Login(login, password string, ctx context.Context) (m.User, error) {
 
 	login = strings.TrimSpace(login)
+	if login == "" || password == "" {
+		return m.User{}, m.ErrInvalidInput
+	}
 
 	var user m.User
 	var err error
@@ -19,6 +22,7 @@ func (s *UserService) Login(login, password string, ctx context.Context) (m.User
 		user, err = s.repo.FindUserByEmail(login, ctx)
 	} else {
 		user, err = s.repo.FindUserByUsername(login, ctx)
+
 	}
 
 	if err != nil {
