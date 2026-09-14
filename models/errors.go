@@ -16,6 +16,4 @@ var (
 	ErrInternalIssue      = errors.New("error during program execution")
 	ErrBadRequest         = errors.New("failed to process request")
 	ErrInvalidInput       = errors.New("invalid input")
-	ErrInvalidEmail       = errors.New("invalid email")
-	ErrInvalidPassword    = errors.New("invalid password")
 )
