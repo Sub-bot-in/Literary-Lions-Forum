@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+```
+<title>Literary Lions Forum</title>
+
+<link rel="stylesheet" href="/static/style.css">
+```
+
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+
+<header class="site-header">
+
+```
+<div class="header-container">
+
+    <a href="/" class="logo">
+        🦁 Literary Lions
+    </a>
+
+    <nav class="main-navigation">
+        <a href="/">Forum</a>
+        <a href="#categories">Categories</a>
+        <a href="#recent-posts">Recent Posts</a>
+    </nav>
+
+    <div class="authentication">
+
+        {{if .IsLoggedIn}}
+
+            <span class="login-status">
+                👤 {{.Username}}
+            </span>
+
+            <a href="/logout" class="button button-secondary">
+                Logout
+            </a>
+
+        {{else}}
+
+            <span class="login-status">
+                Not Registered
+            </span>
+
+            <a href="/login" class="button button-secondary">
+                Login
+            </a>
+
+            <a href="/register" class="button button-primary">
+                Register
+            </a>
+
+        {{end}}
+
+    </div>
+
+</div>
+```
+
+</header>
+
+<!-- ================= MAIN ================= -->
+
+<main class="main-container">
+
+```
+<!-- ================= FORUM HEADER ================= -->
+
+<section class="forum-header">
+
+    <div>
+
+        <h1>Literary Lions Forum</h1>
+
+        <p>
+            Discuss books, share interpretations, discover new authors
+            and exchange recommendations with fellow readers.
+        </p>
+
+    </div>
+
+    <div class="forum-actions">
+
+        {{if .IsLoggedIn}}
+
+            <a href="/posts/new" class="button button-primary">
+                + New Post
+            </a>
+
+        {{else}}
+
+            <a href="/login" class="button button-primary">
+                Login to Post
+            </a>
+
+        {{end}}
+
+    </div>
+
+</section>
+
+
+<!-- ================= CATEGORIES ================= -->
+
+<section id="categories" class="forum-section">
+
+    <div class="section-title">
+
+        <div>
+            <h2>Categories</h2>
+            <p>Choose a topic to explore.</p>
+        </div>
+
+    </div>
+
+
+    <div class="categories-list">
+
+        {{range .Categories}}
+
+        <a href="/categories/{{.ID}}" class="category">
+
+            <div class="category-icon">
+                📚
+            </div>
+
+            <div class="category-information">
+
+                <h3>
+                    {{.Name}}
+                </h3>
+
+                <p>
+                    {{.Description}}
+                </p>
+
+            </div>
+
+            <div class="category-statistics">
+
+                <strong>
+                    {{.PostCount}}
+                </strong>
+
+                <span>
+                    posts
+                </span>
+
+            </div>
+
+        </a>
+
+        {{end}}
+
+    </div>
+
+</section>
+
+
+<!-- ================= RECENT POSTS ================= -->
+
+<section id="recent-posts" class="forum-section">
+
+    <div class="section-title">
+
+        <div>
+
+            <h2>Recent Discussions</h2>
+
+            <p>
+                The latest conversations from the Literary Lions.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="posts-list">
+
+        {{range .Posts}}
+
+        <article class="post">
+
+            <!-- POST HEADER -->
+
+            <div class="post-header">
+
+                <div>
+
+                    <a
+                        href="/posts/{{.ID}}"
+                        class="post-title"
+                    >
+                        {{.Title}}
+                    </a>
+
+                    <div class="post-category">
+
+                        <a href="/categories/{{.CategoryID}}">
+                            📚 {{.Category}}
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- POST CONTENT -->
+
+            <div class="post-content">
+
+                <p>
+                    {{.Content}}
+                </p>
+
+            </div>
+
+
+            <!-- POST INFORMATION -->
+
+            <div class="post-information">
+
+                <span>
+                    👤 {{.Username}}
+                </span>
+
+                <span>
+                    💬 {{len .Comments}} comments
+                </span>
+
+            </div>
+
+
+            <!-- ================= COMMENTS ================= -->
+
+            {{if .Comments}}
+
+            <div class="comments">
+
+                <div class="comments-title">
+                    Comments
+                </div>
+
+                {{range .Comments}}
+
+                <div class="comment">
+
+                    <div class="comment-header">
+
+                        <strong>
+                            👤 {{.Username}}
+                        </strong>
+
+                    </div>
+
+                    <div class="comment-content">
+
+                        {{.Content}}
+
+                    </div>
+
+                </div>
+
+                {{end}}
+
+            </div>
+
+            {{end}}
+
+
+            <!-- ================= POST ACTIONS ================= -->
+
+            <div class="post-actions">
+
+                <a
+                    href="/posts/{{.ID}}"
+                    class="button button-secondary"
+                >
+                    View Discussion
+                </a>
+
+                {{if $.IsLoggedIn}}
+
+                <a
+                    href="/posts/{{.ID}}#comment"
+                    class="button button-secondary"
+                >
+                    Add Comment
+                </a>
+
+                {{end}}
+
+            </div>
+
+        </article>
+
+        {{else}}
+
+        <div class="empty-state">
+
+            <h3>No discussions yet</h3>
+
+            <p>
+                Be the first Literary Lion to start a discussion!
+            </p>
+
+            {{if .IsLoggedIn}}
+
+                <a
+                    href="/posts/new"
+                    class="button button-primary"
+                >
+                    Create First Post
+                </a>
+
+            {{else}}
+
+                <a
+                    href="/register"
+                    class="button button-primary"
+                >
+                    Register
+                </a>
+
+            {{end}}
+
+        </div>
+
+        {{end}}
+
+    </div>
+
+</section>
+```
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+
+<footer class="site-footer">
+
+```
+<div class="footer-container">
+
+    <div>
+        <strong>🦁 Literary Lions</strong>
+        <p>
+            A forum for passionate readers.
+        </p>
+    </div>
+
+    <div>
+        <a href="/">Forum</a>
+        <a href="/login">Login</a>
+        <a href="/register">Register</a>
+    </div>
+
+</div>
+```
+
+</footer>
+
+</body>
+</html>

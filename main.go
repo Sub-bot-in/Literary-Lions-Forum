@@ -35,6 +35,11 @@ func main() {
 
 	mux := http.NewServeMux()
 
+	staticHandler := http.FileServer(http.Dir("./static"))
+
+	// 3. Register the handler to your custom mux, stripping the path prefix
+	mux.Handle("/static/", http.StripPrefix("/static/", staticHandler))
+
 	mux.HandleFunc("GET /forum", h.AuthPage)
 	mux.HandleFunc("POST /forum/account", h.GlobalErrorHandler(userHandler.CreateAccount))
 	mux.HandleFunc("POST /forum/login", h.GlobalErrorHandler(userHandler.Login))
