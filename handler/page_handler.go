@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"fmt"
 	"forum/models"
 	"html/template"
 	"net/http"
@@ -243,16 +244,17 @@ func AuthPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}*/
 
-	//err = tmpl.Execute(w, data)
-	tmpl.Execute(w, data)
-	/*if err != nil {
-	http.Error(
+	err := tmpl.Execute(w, data)
+	//tmpl.Execute(w, data)
+	if err != nil {
+		fmt.Printf("err: %v\n", err)
+		/*http.Error(
 		w,
 		"Unable to render forum page",
 		http.StatusInternalServerError,
-	)
-	return
-	}*/
+		)*/
+		return
+	}
 
 }
 
