@@ -232,7 +232,7 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 	// -------------------------------------------------
 
 	tmpl, _ := template.ParseFiles(
-		"templates/index2.html",
+		"templates/index.html",
 	)
 
 	/*if err != nil {
@@ -257,23 +257,7 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 	}
 
 }
-
-func LoginPage(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(
-		w,
-		r,
-		"templates/login.html",
-	)
-}
-
-func RegisterPage(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(
-		w,
-		r,
-		"templates/register.html",
-	)
-}
 func AuthPage(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(w, r, "templates/index.html")
+	http.ServeFile(w, r, "templates/login.html")
 
 }
