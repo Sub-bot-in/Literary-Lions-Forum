@@ -35,7 +35,7 @@ type ForumComment struct {
 	Username string
 }
 
-func AuthPage(w http.ResponseWriter, r *http.Request) {
+func MainPage(w http.ResponseWriter, r *http.Request) {
 
 	// -------------------------------------------------
 	// Temporary mock data.
@@ -273,7 +273,7 @@ func RegisterPage(w http.ResponseWriter, r *http.Request) {
 		"templates/register.html",
 	)
 }
+func AuthPage(w http.ResponseWriter, r *http.Request) {
+	http.ServeFile(w, r, "templates/index.html")
 
-//http.ServeFile(w, r, "templates/index2.html")
-
-//}
+}
