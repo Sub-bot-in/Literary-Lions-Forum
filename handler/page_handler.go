@@ -8,8 +8,6 @@ import (
 	"time"
 )
 
-// Data used by the forum template.
-// This is presentation data, not a database model.
 type ForumPageData struct {
 	Username   string
 	IsLoggedIn bool
@@ -81,13 +79,6 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 		},
 	}
 
-	// Note:
-	// Your current Post struct does not contain CategoryID.
-	//
-	// Therefore, for now the category relationship cannot be
-	// represented directly by Post.
-	//
-	// We temporarily associate posts with categories here.
 	postCategories := map[int]int{
 		1: 3, // Literary Analysis
 		2: 6, // Recommendations
@@ -258,6 +249,18 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 
 }
 func AuthPage(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(w, r, "templates/login.html")
+	//http.ServeFile(w, r, "templates/login.html")
+	tmpl, err := template.ParseFiles(
+		"templates/template.html",
+		"templates/login.html",
+	)
+	if err != nil {
+		fmt.Printf("err: %v\n", err)
+	}
+	data := 3
+	err = tmpl.ExecuteTemplate(w, "login", data)
+	if err != nil {
+		fmt.Printf("err: %v\n", err)
+	}
 
 }

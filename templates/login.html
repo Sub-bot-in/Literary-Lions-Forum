@@ -1,10 +1,29 @@
+{{define "login"}}
 <!DOCTYPE html>
 <html lang="en">
+    <link rel="stylesheet" href="/static/style.css">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Literary Lions</title>
 </head>
+<header class="site-header">
+
+<div class="header-container">
+
+    <a href="/forum" class="logo">
+        🦁 Literary Lions
+    </a>
+
+    <nav class="main-navigation">
+        <a href="#categories">Categories</a>
+        <a href="#recent-posts">Recent Posts</a>
+    </nav>
+
+
+</div>
+
+</header>
 <body>
 
     <h1>Literary Lions</h1>
@@ -60,7 +79,6 @@
     </form>
 
     <p id="loginMessage"></p>
-
 
     <script>
         const registerForm = document.getElementById("registerForm");
@@ -128,3 +146,4 @@
 
 </body>
 </html>
+{{end}}

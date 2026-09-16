@@ -9,9 +9,7 @@
 </head>
 
 <body>
-
-<!-- ================= HEADER ================= -->
-
+{{define "header"}}
 <header class="site-header">
 
 <div class="header-container">
@@ -58,8 +56,8 @@
 </div>
 
 </header>
-
-<!-- ================= MAIN ================= -->
+{{end}}
+ {{template "header" .}}
 
 <main class="main-container">
 
