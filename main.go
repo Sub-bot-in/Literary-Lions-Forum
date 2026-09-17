@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"time"
 
 	"forum/db"
@@ -24,8 +25,13 @@ func main() {
 		log.Fatal(err)
 	}
 
+	appPort := ":" + os.Getenv("PORT")
+	if appPort == ":" {
+		appPort = ":8080"
+	}
+
 	log.Println("Database initialized successfully")
-	log.Println("Server started :8080")
+	log.Printf("Server started %s", appPort)
 
 	userRepo := r.NewUserRepository(database)
 	sessionRepo := r.NewSessionRepository(database)
@@ -43,7 +49,7 @@ func main() {
 	mux.HandleFunc("POST /forum/login", h.GlobalErrorHandler(userHandler.Login))
 
 	srv := &http.Server{
-		Addr:         ":8080",
+		Addr:         appPort,
 		Handler:      mux,
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
