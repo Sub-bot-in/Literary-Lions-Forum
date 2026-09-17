@@ -18,7 +18,7 @@ func (h *UserHandler) Login(w http.ResponseWriter, r *http.Request) error {
 		return fmt.Errorf("%w: invalid login data: %w", m.ErrInvalidInput, err)
 	}
 
-	user, err := h.service.Login(login.Login, login.Password, ctx)
+	user, err := h.service.Login(login.Email, login.Password, ctx)
 	if err != nil {
 		return err
 	}

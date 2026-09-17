@@ -18,12 +18,7 @@ func (s *UserService) Login(login, password string, ctx context.Context) (m.User
 	var user m.User
 	var err error
 
-	if strings.Contains(login, "@") {
-		user, err = s.repo.FindUserByEmail(login, ctx)
-	} else {
-		user, err = s.repo.FindUserByUsername(login, ctx)
-
-	}
+	user, err = s.repo.FindUserByEmail(login, ctx)
 
 	if err != nil {
 		return m.User{}, m.ErrInvalidCredentials

@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 	"fmt"
-	"forum/models"
 	m "forum/models"
 )
 
@@ -29,10 +28,12 @@ func (r sessionRepository) CreateSession(session m.Session, ctx context.Context)
 	return createdSession, nil
 }
 
-func (r sessionRepository) FindSessionByID(id string, ctx context.Context) (models.Session, error) {
+// TODO Find and validate session.
+func (r sessionRepository) FindSessionByID(id string, ctx context.Context) (m.Session, error) {
 	return m.Session{}, nil
 }
 
+// TODO Delete session.
 func (r sessionRepository) DeleteSession(id string, ctx context.Context) error {
 	return nil
 }
