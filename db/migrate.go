@@ -14,6 +14,11 @@ import (
 //go:embed migrations/*.sql
 var migrationsFS embed.FS
 
+type migration struct {
+	version  int
+	filename string
+}
+
 func Migrate(db *sql.DB) error {
 	// Create the tracking table (basically versioning)
 	_, err := db.Exec(`
@@ -34,10 +39,6 @@ func Migrate(db *sql.DB) error {
 	}
 
 	// Parse and sort files
-	type migration struct {
-		version  int
-		filename string
-	}
 	var migrations []migration
 
 	for _, entry := range entries {
