@@ -1,0 +1,23 @@
+package service
+
+import (
+	"context"
+	m "forum/models"
+	"time"
+	"uuid"
+)
+
+func (s *SessionService) CreateSession(userID int, ctx context.Context) (m.Session, error) {
+	session := m.Session{
+		ID:        uuid.New().String(),
+		UserID:    userID,
+		ExpiresAt: time.Now().Add(24 * time.Hour),
+	}
+
+	createdSession, err := s.repo.CreateSession(session, ctx)
+	if err != nil {
+		return m.Session{}, err
+	}
+
+	return createdSession, nil
+}
