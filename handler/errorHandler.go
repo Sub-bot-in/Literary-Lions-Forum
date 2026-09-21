@@ -22,7 +22,7 @@ func HandleError(w http.ResponseWriter, err error) {
 		http.Error(w, "user not found", http.StatusNotFound)
 
 	case errors.Is(err, m.ErrInvalidCredentials):
-		http.Error(w, "invalid login or password", http.StatusUnauthorized)
+		http.Error(w, "invalid email or password", http.StatusUnauthorized)
 
 	case errors.Is(err, m.ErrInternalIssue):
 		http.Error(w, "internal server error", http.StatusInternalServerError)

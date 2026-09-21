@@ -36,6 +36,11 @@ type Post struct {
 	Dislikes  int
 }
 
+type CreatePostInput struct {
+	Title   string
+	Content string
+}
+
 type Comment struct {
 	ID        int
 	UserID    int
