@@ -14,17 +14,17 @@ import (
 //go:embed migrations/*.sql
 var migrationsFS embed.FS
 
-type migration struct {
-	version  int
-	filename string
-}
-
 func Migrate(db *sql.DB) error {
-	// Create the tracking table (basically versioning)
+	type migration struct {
+		version  int
+		filename string
+	}
+
+	// Create the table to track DB versions & migrations
 	_, err := db.Exec(`
 		CREATE TABLE IF NOT EXISTS schema_migrations (
 			version INTEGER PRIMARY KEY,
-			name TEXT,
+			name TEXT CHECK (length(name) > 0),
 			applied_at DATETIME DEFAULT CURRENT_TIMESTAMP
 		);
 	`)
@@ -47,7 +47,7 @@ func Migrate(db *sql.DB) error {
 		}
 
 		parts := strings.SplitN(entry.Name(), "_", 2)
-		if len(parts) < 2 {
+		if len(parts) != 2 {
 			continue
 		}
 
@@ -91,7 +91,7 @@ func Migrate(db *sql.DB) error {
 			return fmt.Errorf("failed to begin transaction for %s: %w", m.filename, err)
 		}
 
-		// Execute the SQL
+		// Execute the migration
 		_, err = tx.Exec(string(content))
 		if err != nil {
 			tx.Rollback()
