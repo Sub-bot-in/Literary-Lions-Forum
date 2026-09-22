@@ -21,3 +21,17 @@ func (s *SessionService) CreateSession(userID int, ctx context.Context) (m.Sessi
 
 	return createdSession, nil
 }
+
+func (s *SessionService) FindSessionByID(id string, ctx context.Context) (m.Session, error) {
+
+	session, err := s.repo.FindSessionByID(id, ctx)
+	if err != nil {
+		return m.Session{}, err
+	}
+
+	if session.ExpiresAt.Before(time.Now()) {
+		return m.Session{}, m.ErrSessionExpired
+	}
+
+	return session, nil
+}

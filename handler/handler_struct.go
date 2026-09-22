@@ -15,3 +15,13 @@ func NewUserHandler(userService *service.UserService, sessionService *service.Se
 		sessionService: sessionService,
 	}
 }
+
+type PostHandler struct {
+	service *service.PostService
+}
+
+func NewPostHandler(postService *service.PostService) *PostHandler {
+	return &PostHandler{
+		service: postService,
+	}
+}

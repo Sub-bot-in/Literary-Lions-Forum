@@ -16,4 +16,7 @@ var (
 	ErrInternalIssue      = errors.New("error during program execution")
 	ErrBadRequest         = errors.New("failed to process request")
 	ErrInvalidInput       = errors.New("invalid input")
+	ErrSessionNotFound    = errors.New("session not found")
+	ErrSessionExpired     = errors.New("session is expired")
+	ErrUnauthorized       = errors.New("user is unauthorized")
 )

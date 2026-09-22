@@ -2,6 +2,8 @@ package repository
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	m "forum/models"
 )
@@ -28,9 +30,31 @@ func (r sessionRepository) CreateSession(session m.Session, ctx context.Context)
 	return createdSession, nil
 }
 
-// TODO Find and validate session.
 func (r sessionRepository) FindSessionByID(id string, ctx context.Context) (m.Session, error) {
-	return m.Session{}, nil
+	query := `
+		SELECT id, user_id, expires_at
+		FROM sessions
+		WHERE id = ?
+	`
+
+	var session m.Session
+
+	err := r.db.QueryRowContext(ctx, query, id).Scan(
+		&session.ID,
+		&session.UserID,
+		&session.ExpiresAt,
+	)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return m.Session{}, m.ErrSessionNotFound
+	}
+
+	if err != nil {
+		return m.Session{}, fmt.Errorf("%w: something happened during query execution: %w", m.ErrInternalIssue, err)
+	}
+
+	return session, nil
+
 }
 
 // TODO Delete session.
