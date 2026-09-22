@@ -55,6 +55,7 @@ func main() {
 	mux.HandleFunc("POST /forum/account", h.GlobalErrorHandler(userHandler.CreateAccount))
 	mux.HandleFunc("POST /forum/login", h.GlobalErrorHandler(userHandler.Login))
 	mux.HandleFunc("GET /health", h.HealthCheck)
+	mux.HandleFunc("GET /error",  h.ErrorHandler)
 
 	
 

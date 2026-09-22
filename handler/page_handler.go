@@ -239,19 +239,13 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 	//tmpl.Execute(w, data)
 	if err != nil {
 		fmt.Printf("err: %v\n", err)
-		/*http.Error(
-		w,
-		"Unable to render forum page",
-		http.StatusInternalServerError,
-		)*/
+//		 RedirectToError(w, r, http.StatusNotFound)
 		return
 	}
 
 }
 func AuthPage(w http.ResponseWriter, r *http.Request) {
-	//http.ServeFile(w, r, "templates/login.html")
 	tmpl, err := template.ParseFiles(
-		"templates/template.html",
 		"templates/login.html",
 	)
 	if err != nil {

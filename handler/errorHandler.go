@@ -3,7 +3,9 @@ package handler
 import (
 	"errors"
 	m "forum/models"
+	"html/template"
 	"net/http"
+	"strconv"
 )
 
 type AppHandler func(http.ResponseWriter, *http.Request) error
@@ -39,4 +41,52 @@ func HandleError(w http.ResponseWriter, err error) {
 	default:
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 	}
+}
+
+
+//TODO:Mb too much and should be restructurized
+type ErrorData struct {
+    Code    int
+    Title   string
+    Message string
+}
+
+func ErrorHandler(w http.ResponseWriter, r *http.Request) {
+    code, err := strconv.Atoi(r.URL.Query().Get("code"))
+
+    if err != nil || code < 400 || code > 599 {
+        code = http.StatusInternalServerError
+    }
+
+    data := ErrorData{
+        Code:    code,
+        Title:   http.StatusText(code),
+        Message: "Something went wrong.",
+    }
+
+    tmpl, err := template.ParseFiles("templates/login.html",
+	"templates/error.html",)
+    if err != nil {
+        http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+        return
+    }
+
+    if err := tmpl.ExecuteTemplate(w,"error", data); err != nil {
+        return
+    }
+}
+
+func RedirectToError(
+    w http.ResponseWriter,
+    r *http.Request,
+    code int,
+) {
+    url := "/error?code=" + strconv.Itoa(code)
+
+    http.Redirect(
+        w,
+        r,
+        url,
+        http.StatusSeeOther,
+    )
 }
