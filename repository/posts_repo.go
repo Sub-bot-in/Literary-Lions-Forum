@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"fmt"
 	m "forum/models"
 )
 
@@ -23,7 +24,7 @@ func (r postRepository) CreatePost(post m.Post, ctx context.Context) (m.Post, er
 	)
 
 	if err != nil {
-		return m.Post{}, err
+		return m.Post{}, fmt.Errorf("%w: something happened during query execution: %w", m.ErrInternalIssue, err)
 	}
 
 	return createdPost, nil

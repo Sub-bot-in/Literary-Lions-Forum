@@ -44,6 +44,5 @@ type SessionRepository interface {
 
 type PostRepository interface {
 	CreatePost(m.Post, context.Context) (m.Post, error)
-	//	FindSessionByID(string, context.Context) (m.Session, error)
-	// DeleteSession(string, context.Context) error
+	// DeletePost(m.Post, context.Context) error
 }
