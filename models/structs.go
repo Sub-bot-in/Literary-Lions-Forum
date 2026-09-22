@@ -16,7 +16,7 @@ type UserRegisterInput struct {
 }
 
 type LoginInput struct {
-	Login    string `json:"login"` // email or username
+	Email    string `json:"login"`
 	Password string `json:"password"`
 }
 
@@ -34,6 +34,11 @@ type Post struct {
 	CreatedAt time.Time
 	Likes     int
 	Dislikes  int
+}
+
+type CreatePostInput struct {
+	Title   string
+	Content string
 }
 
 type Comment struct {
