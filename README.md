@@ -92,3 +92,21 @@ go run ./cmd/migrate up
 On a fresh checkout this creates forum.db with all tables and indexes. Migrator then journals the latest version and the filename of latest migration applied (e.g.001_init.sql). Running it again is safe - already applied migrations are skipped. To change the schema, add the next-numbered file (e.g. 002_add_x.sql) and run up again; applied files are frozen, so never edit one that has already run.
 
 _Note_: A forum.db from before the migrations switch (tables present, no schema_migrations journal) can't be upgraded by this command - delete forum.db and run up to rebuild.
+
+## Makefile
+
+In our project, `make` simplifies applying migrations and starting the forum app via the Makefile. For example:
+
+```bash
+user@pc:~/study/forum$ make
+go run ./cmd/migrate up
+2026/09/23 23:42:38 All migrations applied successfully!
+go run ./cmd/forum
+2026/09/23 23:42:39 Database connected successfully
+2026/09/23 23:42:39 Server started :8080
+
+```
+
+### How it works
+
+In a Makefile, if you run `make` without specifying a target, it executes the first target defined in the file. In our case, this is `all: migrate run`. When `make` runs the `all` target, it first executes `migrate`, then `run`, as shown in the example above. `.PHONY: all migrate run` tells `make` that the listed targets are commands, not files.
