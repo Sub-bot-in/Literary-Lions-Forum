@@ -1,0 +1,11 @@
+# note: please do not run `make` with -j argument, since we 
+# need to execute migration job before running the forum app
+.PHONY: all migrate run
+
+all: migrate run
+
+migrate:
+	go run ./cmd/migrate up
+
+run:
+	go run ./cmd/forum
