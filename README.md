@@ -3,7 +3,7 @@
 
 ## Database ERD
 
-The forum database uses one-to-many and many-to-many relationships for users, posts, comments, categories, sessions, and reactions.
+The forum database uses one-to-many and many-to-many relationships for users, posts, comments, categories, sessions, and reactions. Migration bookkeeping is tracked in a standalone `schema_migrations` table.
 
 ```mermaid
 erDiagram
@@ -39,6 +39,12 @@ erDiagram
         TEXT id PK
         INTEGER user_id FK
         DATETIME expires_at
+    }
+
+    SCHEMA_MIGRATIONS {
+        INTEGER version PK
+        TEXT name
+        DATETIME applied_at
     }
 
     POST_CATEGORIES {

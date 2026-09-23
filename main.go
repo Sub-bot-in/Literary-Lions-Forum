@@ -22,17 +22,12 @@ func main() {
 	}
 	defer database.Close()
 
-	err = db.CreateTables(database)
-	if err != nil {
-		log.Fatal(err)
-	}
-
 	appPort := ":" + os.Getenv("PORT")
 	if appPort == ":" {
 		appPort = ":8080"
 	}
 
-	log.Println("Database initialized successfully")
+	log.Println("Database connected successfully")
 	log.Printf("Server started %s", appPort)
 
 	userRepo := r.NewUserRepository(database)
