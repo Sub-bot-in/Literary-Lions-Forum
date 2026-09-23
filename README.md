@@ -1,5 +1,4 @@
-# forum 
-
+# forum
 
 ## Database ERD
 
@@ -79,3 +78,17 @@ erDiagram
     USERS ||--o{ COMMENT_REACTIONS : reacts
     COMMENTS ||--o{ COMMENT_REACTIONS : receives
 ```
+
+## Database schema and Migrations
+
+Instead of a single schema file that created the tables at startup if they didn't exist, our forum project uses dedicated migrator app that manages migrations. Migrations are numbered SQL files in db/migrations/ that are applied once, in order, by the migrator command.
+
+To initialize an empty database, run the migrator from the directory that holds forum.db (or from the project root), before starting the server:
+
+```bash
+go run ./cmd/migrate up
+```
+
+On a fresh checkout this creates forum.db with all tables and indexes. Migrator then journals the latest version and the filename of latest migration applied (e.g.001_init.sql). Running it again is safe - already applied migrations are skipped. To change the schema, add the next-numbered file (e.g. 002_add_x.sql) and run up again; applied files are frozen, so never edit one that has already run.
+
+_Note_: A forum.db from before the migrations switch (tables present, no schema_migrations journal) can't be upgraded by this command - delete forum.db and run up to rebuild.
