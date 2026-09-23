@@ -1,0 +1,127 @@
+{{define "login"}}
+<!doctype html>
+
+<html lang="en">
+  <link rel="stylesheet" href="/static/style.css" />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Literary Lions</title>
+  </head>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="/forum" class="logo"> 🦁 Literary Lions </a>
+
+      <nav class="main-navigation">
+        <a href="#categories">Categories</a>
+        <a href="#recent-posts">Recent Posts</a>
+      </nav>
+    </div>
+  </header>
+  <body>
+    <h1>Literary Lions</h1>
+
+    <h2>Create account</h2>
+
+    <form id="registerForm">
+      <input type="email" id="registerEmail" placeholder="Email" required />
+
+      <input
+        type="text"
+        id="registerUsername"
+        placeholder="Username"
+        required
+      />
+
+      <input
+        type="password"
+        id="registerPassword"
+        placeholder="Password"
+        required
+      />
+
+      <button type="submit">Register</button>
+    </form>
+
+    <p id="registerMessage"></p>
+
+    <h2>Login</h2>
+
+    <form id="loginForm">
+      <input type="text" id="login" placeholder="Email or username" required />
+
+      <input
+        type="password"
+        id="loginPassword"
+        placeholder="Password"
+        required
+      />
+
+      <button type="submit">Login</button>
+    </form>
+
+    <p id="loginMessage"></p>
+
+    <script>
+      const registerForm = document.getElementById("registerForm");
+
+      registerForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const data = {
+          email: document.getElementById("registerEmail").value,
+          username: document.getElementById("registerUsername").value,
+          password: document.getElementById("registerPassword").value,
+        };
+
+        const response = await fetch("/forum/account", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
+        });
+
+        const message = document.getElementById("registerMessage");
+
+        if (response.ok) {
+          const user = await response.json();
+
+          message.textContent = "Account created: " + user.username;
+        } else {
+          message.textContent = await response.text();
+        }
+      });
+
+      const loginForm = document.getElementById("loginForm");
+
+      loginForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const data = {
+          login: document.getElementById("login").value,
+          password: document.getElementById("loginPassword").value,
+        };
+
+        const response = await fetch("/forum/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
+        });
+
+        const message = document.getElementById("loginMessage");
+
+        if (response.ok) {
+          const user = await response.json();
+
+          message.textContent = "Logged in as: " + user.username;
+        } else {
+          message.textContent = await response.text();
+        }
+      });
+    </script>
+  </body>
+</html>
+{{end}}

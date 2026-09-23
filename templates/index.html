@@ -1,130 +1,351 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Literary Lions</title>
+
+<html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Literary Lions Forum</title>
+
+<link rel="stylesheet" href="/static/style.css">
+
 </head>
+
 <body>
+{{define "header"}}
+<header class="site-header">
 
-    <h1>Literary Lions</h1>
+<div class="header-container">
 
-    <h2>Create account</h2>
+    <a href="/forum" class="logo">
+        🦁 Literary Lions
+    </a>
 
-    <form id="registerForm">
-        <input
-            type="email"
-            id="registerEmail"
-            placeholder="Email"
-            required
-        >
+    <nav class="main-navigation">
+        <a href="#categories">Categories</a>
+        <a href="#recent-posts">Recent Posts</a>
+    </nav>
 
-        <input
-            type="text"
-            id="registerUsername"
-            placeholder="Username"
-            required
-        >
+    <div class="authentication">
 
-        <input
-            type="password"
-            id="registerPassword"
-            placeholder="Password"
-            required
-        >
+        {{if .IsLoggedIn}}
 
-        <button type="submit">Register</button>
-    </form>
+            <span class="login-status">
+                👤 {{.Username}}
+            </span>
 
-    <p id="registerMessage"></p>
+            <a href="/logout" class="button button-secondary">
+                Logout
+            </a>
 
+        {{else}}
 
-    <h2>Login</h2>
+            <span class="login-status">
+                Not Registered
+            </span>
 
-    <form id="loginForm">
-        <input
-            type="text"
-            id="login"
-            placeholder="Email"
-            required
-        >
+            <a href="/login" class="button button-secondary">
+                Login
+            </a>
 
-        <input
-            type="password"
-            id="loginPassword"
-            placeholder="Password"
-            required
-        >
+            <a href="/login" class="button button-primary">
+                Register
+            </a>
 
-        <button type="submit">Login</button>
-    </form>
+        {{end}}
 
-    <p id="loginMessage"></p>
+    </div>
 
+</div>
 
-    <script>
-        const registerForm = document.getElementById("registerForm");
+</header>
+{{end}}
+ {{template "header" .}}
 
-        registerForm.addEventListener("submit", async function(event) {
-            event.preventDefault();
+<main class="main-container">
 
-            const data = {
-                email: document.getElementById("registerEmail").value,
-                username: document.getElementById("registerUsername").value,
-                password: document.getElementById("registerPassword").value
-            };
+<!-- ================= FORUM HEADER ================= -->
 
-            const response = await fetch("/forum/account", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(data)
-            });
+<section class="forum-header">
 
-            const message = document.getElementById("registerMessage");
+    <div>
 
-            if (response.ok) {
-                const user = await response.json();
+        <h1>Literary Lions Forum</h1>
 
-                message.textContent =
-                    "Account created: " + user.username;
-            } else {
-                message.textContent = await response.text();
-            }
-        });
+        <p>
+            Discuss books, share interpretations, discover new authors
+            and exchange recommendations with fellow readers.
+        </p>
+
+    </div>
+
+    <div class="forum-actions">
+
+        {{if .IsLoggedIn}}
+
+            <a href="/posts/new" class="button button-primary">
+                + New Post
+            </a>
+
+        {{else}}
+
+            <a href="/login" class="button button-primary">
+                Login to Post
+            </a>
+
+        {{end}}
+
+    </div>
+
+</section>
 
 
-        const loginForm = document.getElementById("loginForm");
+<!-- ================= CATEGORIES ================= -->
 
-        loginForm.addEventListener("submit", async function(event) {
-            event.preventDefault();
 
-            const data = {
-                login: document.getElementById("login").value,
-                password: document.getElementById("loginPassword").value
-            };
+    <div class="section-title">
 
-            const response = await fetch("/forum/login", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(data)
-            });
+        <div>
+            <h2>Categories</h2>
+            <p>Choose a topic to explore.</p>
+        </div>
 
-            const message = document.getElementById("loginMessage");
+    </div>
 
-            if (response.ok) {
-                const user = await response.json();
 
-                message.textContent =
-                    "Logged in as: " + user.username;
-            } else {
-                message.textContent = await response.text();
-            }
-        });
-    </script>
+    <div class="categories-list">
 
-</body>
-</html>
+        {{range .Categories}}
+
+        <a href="/categories/{{.ID}}" class="category">
+
+            <div class="category-icon">
+                📚
+            </div>
+
+            <div class="category-information">
+
+                <h3>
+                    {{.Name}}
+                </h3>
+
+
+
+            </div>
+
+            <div class="category-statistics">
+                <span>
+                    posts
+                </span>
+
+            </div>
+
+        </a>
+
+        {{end}}
+
+    </div>
+
+</section>
+
+
+<!-- ================= RECENT POSTS ================= -->
+
+<section id="recent-posts" class="forum-section">
+
+    <div class="section-title">
+
+        <div>
+
+            <h2>Recent Discussions</h2>
+
+            <p>
+                The latest conversations from the Literary Lions.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="posts-list">
+
+        {{range .Posts}}
+
+        <article class="post">
+
+            <!-- POST HEADER -->
+
+            <div class="post-header">
+
+                <div>
+
+                    <a
+                        href="/posts/{{.ID}}"
+                        class="post-title"
+                    >
+                        {{.Title}}
+                    </a>
+
+                    <div class="post-category">
+
+                        <a href="/categories/{{.ID}}">
+                            📚
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- POST CONTENT -->
+
+            <div class="post-content">
+
+                <p>
+                    {{.Content}}
+                </p>
+
+            </div>
+
+
+            <!-- POST INFORMATION -->
+
+            <div class="post-information">
+
+                <span>
+                    👤 {{.Username}}
+                </span>
+
+                <span>
+                    💬 {{len .Comments}} comments
+                </span>
+
+            </div>
+
+
+            <!-- ================= COMMENTS ================= -->
+
+            {{if .Comments}}
+
+            <div class="comments">
+
+                <div class="comments-title">
+                    Comments
+                </div>
+
+                {{range .Comments}}
+
+                <div class="comment">
+
+                    <div class="comment-header">
+
+                        <strong>
+                            👤 {{.Username}}
+                        </strong>
+
+                    </div>
+
+                    <div class="comment-content">
+
+                        {{.Content}}
+
+                    </div>
+
+                </div>
+
+                {{end}}
+
+            </div>
+
+            {{end}}
+
+
+            <!-- ================= POST ACTIONS ================= -->
+
+            <div class="post-actions">
+
+                <a
+                    href="/posts/{{.ID}}"
+                    class="button button-secondary"
+                >
+                    View Discussion
+                </a>
+
+                {{if $.IsLoggedIn}}
+
+                <a
+                    href="/posts/{{.ID}}#comment"
+                    class="button button-secondary"
+                >
+                    Add Comment
+                </a>
+
+                {{end}}
+
+            </div>
+
+        </article>
+
+        {{else}}
+
+        <div class="empty-state">
+
+            <h3>No discussions yet</h3>
+
+            <p>
+                Be the first Literary Lion to start a discussion!
+            </p>
+
+            {{if .IsLoggedIn}}
+
+                <a
+                    href="/posts/new"
+                    class="button button-primary"
+                >
+                    Create First Post
+                </a>
+
+            {{else}}
+
+                <a
+                    href="/register"
+                    class="button button-primary"
+                >
+                    Register
+                </a>
+
+            {{end}}
+
+        </div>
+
+        {{end}}
+
+    </div>
+
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+
+<footer class="site-footer">
+
+<div class="footer-container">
+
+    <div>
+        <strong>🦁 Literary Lions</strong>
+        <p>
+            A forum for passionate readers.
+        </p>
+    </div>
+
+    <div>
+        <a href="/login">Login</a>
+        <a href="/login">Register</a>
+    </div>
+
+</div>
+
+</footer>
+
+</body> </html>
