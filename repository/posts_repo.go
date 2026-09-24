@@ -41,12 +41,12 @@ func (r postRepository) CreatePost(post m.Post, categoryIDs []int, ctx context.C
 	for _, value := range categoryIDs {
 		_, err := tx.ExecContext(ctx, categoryQuery, createdPost.ID, value)
 		if err != nil {
-			return m.Post{}, err
+			return m.Post{}, fmt.Errorf("%w: something happened during query execution: %w", m.ErrInternalIssue, err)
 		}
 	}
 
 	if err := tx.Commit(); err != nil {
-		return m.Post{}, err
+		return m.Post{}, fmt.Errorf("%w: something happened during query execution: %w", m.ErrInternalIssue, err)
 	}
 
 	return createdPost, nil

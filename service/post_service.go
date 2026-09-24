@@ -16,6 +16,11 @@ func (s *PostService) CreatePost(userID int, input m.CreatePostInput, ctx contex
 		return m.Post{}, m.ErrInvalidInput
 	}
 
+	categoryIDs, err := s.validateCategoryIDs(input.CategoriesIDs, ctx)
+	if err != nil {
+		return m.Post{}, err
+	}
+
 	post := m.Post{
 		UserID:    userID,
 		Title:     input.Title,
@@ -23,11 +28,44 @@ func (s *PostService) CreatePost(userID int, input m.CreatePostInput, ctx contex
 		CreatedAt: time.Now(),
 	}
 
-	createdPost, err := s.repo.CreatePost(post, input.CategoriesIDs, ctx)
+	createdPost, err := s.repo.CreatePost(post, categoryIDs, ctx)
 	if err != nil {
 		return m.Post{}, err
 	}
 	return createdPost, nil
+}
+
+// validateCategoryIDs rejects IDs that don't match an existing category
+// and drops duplicates, so the DB never sees a bad category link.
+func (s *PostService) validateCategoryIDs(ids []int, ctx context.Context) ([]int, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+
+	categories, err := s.repo.GetAllCategories(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	valid := make(map[int]bool, len(categories))
+	for _, category := range categories {
+		valid[category.ID] = true
+	}
+
+	seen := make(map[int]bool, len(ids))
+	var result []int
+	for _, id := range ids {
+		if !valid[id] {
+			return nil, m.ErrInvalidInput
+		}
+		if seen[id] {
+			continue
+		}
+		seen[id] = true
+		result = append(result, id)
+	}
+
+	return result, nil
 }
 
 func (s *PostService) GetAllPosts(page, size int, ctx context.Context) ([]m.PostView, error) {
