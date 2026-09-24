@@ -4,6 +4,7 @@ import (
 	"forum/middleware"
 	m "forum/models"
 	"net/http"
+	"strconv"
 )
 
 func (h *PostHandler) CreatePost(w http.ResponseWriter, r *http.Request) error {
@@ -12,6 +13,16 @@ func (h *PostHandler) CreatePost(w http.ResponseWriter, r *http.Request) error {
 	input := m.CreatePostInput{
 		Title:   r.FormValue("title"),
 		Content: r.FormValue("content"),
+	}
+
+	categoryValues := r.Form["category_id"]
+
+	for _, value := range categoryValues {
+		categoryID, err := strconv.Atoi(value)
+		if err != nil {
+			return m.ErrInvalidInput
+		}
+		input.CategoriesIDs = append(input.CategoriesIDs, categoryID)
 	}
 
 	user, ok := ctx.Value(middleware.AuthUserKey).(m.AuthUser)
@@ -36,11 +47,17 @@ func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error 
 		return err
 	}
 
+	categories, err := h.service.GetAllCategories(ctx)
+	if err != nil {
+		return err
+	}
+
 	user, loggedIn := ctx.Value(middleware.AuthUserKey).(m.AuthUser)
 
 	data := m.ForumPageData{
 		IsLoggedIn: loggedIn,
 		Posts:      posts,
+		Categories: categories,
 	}
 
 	if loggedIn {

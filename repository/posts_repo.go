@@ -6,7 +6,14 @@ import (
 	m "forum/models"
 )
 
-func (r postRepository) CreatePost(post m.Post, ctx context.Context) (m.Post, error) {
+func (r postRepository) CreatePost(post m.Post, categoryIDs []int, ctx context.Context) (m.Post, error) {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return m.Post{}, err
+	}
+
+	defer tx.Rollback()
+
 	query := `
 		INSERT INTO posts (user_id, title, content, created_at)
 		VALUES (?,?,?,?)
@@ -15,7 +22,7 @@ func (r postRepository) CreatePost(post m.Post, ctx context.Context) (m.Post, er
 
 	var createdPost m.Post
 
-	err := r.db.QueryRowContext(ctx, query, post.UserID, post.Title, post.Content, post.CreatedAt).Scan(
+	err = tx.QueryRowContext(ctx, query, post.UserID, post.Title, post.Content, post.CreatedAt).Scan(
 		&createdPost.ID,
 		&createdPost.UserID,
 		&createdPost.Title,
@@ -25,6 +32,21 @@ func (r postRepository) CreatePost(post m.Post, ctx context.Context) (m.Post, er
 
 	if err != nil {
 		return m.Post{}, fmt.Errorf("%w: something happened during query execution: %w", m.ErrInternalIssue, err)
+	}
+
+	categoryQuery := `
+	INSERT INTO post_categories (post_id, category_id)
+	VALUES (?, ?)
+`
+	for _, value := range categoryIDs {
+		_, err := tx.ExecContext(ctx, categoryQuery, createdPost.ID, value)
+		if err != nil {
+			return m.Post{}, err
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return m.Post{}, err
 	}
 
 	return createdPost, nil
@@ -71,4 +93,46 @@ func (r postRepository) GetAllPosts(size, offset int, ctx context.Context) ([]m.
 	}
 
 	return posts, nil
+}
+
+func (r postRepository) GetAllCategories(ctx context.Context) ([]m.Category, error) {
+	query := `
+ 		SELECT id, name
+   		FROM categories
+     	ORDER BY name
+	`
+
+	rows, err := r.db.QueryContext(ctx, query)
+	if err != nil {
+		return nil, fmt.Errorf("%w: something happened during query execution: %w", m.ErrInternalIssue, err)
+	}
+	defer rows.Close()
+
+	var categories []m.Category
+
+	for rows.Next() {
+		var category m.Category
+
+		err := rows.Scan(
+			&category.ID,
+			&category.Name,
+		)
+
+		if err != nil {
+			return nil, fmt.Errorf("%w: something happened during query execution: %w", m.ErrInternalIssue, err)
+		}
+
+		if err := rows.Err(); err != nil {
+			return nil, fmt.Errorf(
+				"%w: something happened during query execution: %w",
+				m.ErrInternalIssue,
+				err,
+			)
+		}
+
+		categories = append(categories, category)
+	}
+
+	return categories, nil
+
 }

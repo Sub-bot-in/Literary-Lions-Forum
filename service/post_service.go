@@ -23,7 +23,7 @@ func (s *PostService) CreatePost(userID int, input m.CreatePostInput, ctx contex
 		CreatedAt: time.Now(),
 	}
 
-	createdPost, err := s.repo.CreatePost(post, ctx)
+	createdPost, err := s.repo.CreatePost(post, input.CategoriesIDs, ctx)
 	if err != nil {
 		return m.Post{}, err
 	}
@@ -39,4 +39,8 @@ func (s *PostService) GetAllPosts(page, size int, ctx context.Context) ([]m.Post
 	}
 
 	return posts, nil
+}
+
+func (s *PostService) GetAllCategories(ctx context.Context) ([]m.Category, error) {
+	return s.repo.GetAllCategories(ctx)
 }

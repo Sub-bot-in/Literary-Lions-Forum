@@ -49,8 +49,9 @@ type Post struct {
 }
 
 type CreatePostInput struct {
-	Title   string
-	Content string
+	Title         string
+	Content       string
+	CategoriesIDs []int
 }
 
 type PostView struct {
@@ -59,6 +60,7 @@ type PostView struct {
 	Content       string
 	Username      string
 	CommentsCount int
+	Categories    []Category
 }
 
 type Comment struct {
