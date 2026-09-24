@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"html/template"
 	"log"
 	"net/http"
 	"os"
@@ -11,11 +12,18 @@ import (
 
 	"forum/db"
 	h "forum/handler"
+	"forum/middleware"
 	r "forum/repository"
 	s "forum/service"
 )
 
 func main() {
+
+	templates, err := template.ParseGlob("templates/*.html")
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	database, err := db.OpenDB("forum.db")
 	if err != nil {
 		log.Fatal(err)
@@ -32,11 +40,17 @@ func main() {
 
 	userRepo := r.NewUserRepository(database)
 	sessionRepo := r.NewSessionRepository(database)
+	postRepo := r.NewPostRepository(database)
 
 	userService := s.NewUserService(userRepo)
 	sessionService := s.NewSessionService(sessionRepo)
+	postService := s.NewPostService(postRepo)
 
 	userHandler := h.NewUserHandler(userService, sessionService)
+	postHandler := h.NewPostHandler(
+		postService,
+		templates,
+	)
 
 	mux := http.NewServeMux()
 
@@ -45,14 +59,12 @@ func main() {
 	// 3. Register the handler to your custom mux, stripping the path prefix
 	mux.Handle("/static/", http.StripPrefix("/static/", staticHandler))
 
-	mux.HandleFunc("GET /forum", h.MainPage)
 	mux.HandleFunc("GET /login", h.AuthPage)
 	mux.HandleFunc("POST /forum/account", h.GlobalErrorHandler(userHandler.CreateAccount))
 	mux.HandleFunc("POST /forum/login", h.GlobalErrorHandler(userHandler.Login))
 	mux.HandleFunc("GET /health", h.HealthCheck)
-	mux.HandleFunc("GET /error",  h.ErrorHandler)
-
-	
+	mux.HandleFunc("GET /error", h.ErrorHandler)
+	mux.Handle("GET /forum", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetAllPosts)))
 
 	srv := &http.Server{
 		Addr:         appPort,

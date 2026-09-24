@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"fmt"
+	"forum/middleware"
 	m "forum/models"
 	"net/http"
 )
@@ -31,4 +32,26 @@ func (h *PostHandler) CreatePost(w http.ResponseWriter, r *http.Request) error {
 	w.WriteHeader(http.StatusCreated)
 
 	return json.NewEncoder(w).Encode(createdPost)
+}
+
+func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error {
+	ctx := r.Context()
+
+	posts, err := h.service.GetAllPosts(1, 10, ctx)
+	if err != nil {
+		return err
+	}
+
+	user, loggedIn := ctx.Value(middleware.AuthUserKey).(m.AuthUser)
+
+	data := m.ForumPageData{
+		IsLoggedIn: loggedIn,
+		Posts:      posts,
+	}
+
+	if loggedIn {
+		data.Username = user.Username
+	}
+
+	return h.template.ExecuteTemplate(w, "index.html", data)
 }

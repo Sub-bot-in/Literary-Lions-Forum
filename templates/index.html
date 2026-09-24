@@ -95,10 +95,9 @@
     </div>
 
 </section>
-
-
 <!-- ================= CATEGORIES ================= -->
 
+<section id="categories" class="forum-section">
 
     <div class="section-title">
 
@@ -217,47 +216,10 @@
                 </span>
 
                 <span>
-                    💬 {{len .Comments}} comments
+                   💬 {{.CommentsCount}} comments
                 </span>
 
             </div>
-
-
-            <!-- ================= COMMENTS ================= -->
-
-            {{if .Comments}}
-
-            <div class="comments">
-
-                <div class="comments-title">
-                    Comments
-                </div>
-
-                {{range .Comments}}
-
-                <div class="comment">
-
-                    <div class="comment-header">
-
-                        <strong>
-                            👤 {{.Username}}
-                        </strong>
-
-                    </div>
-
-                    <div class="comment-content">
-
-                        {{.Content}}
-
-                    </div>
-
-                </div>
-
-                {{end}}
-
-            </div>
-
-            {{end}}
 
 
             <!-- ================= POST ACTIONS ================= -->
@@ -298,17 +260,14 @@
 
             {{if .IsLoggedIn}}
 
-                <a
-                    href="/posts/new"
-                    class="button button-primary"
-                >
-                    Create First Post
-                </a>
+                <p>
+                    Use the “+ New Post” button above to start the first discussion.
+                </p>
 
             {{else}}
 
                 <a
-                    href="/register"
+                    href="/login"
                     class="button button-primary"
                 >
                     Register

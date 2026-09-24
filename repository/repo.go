@@ -45,5 +45,6 @@ type SessionRepository interface {
 
 type PostRepository interface {
 	CreatePost(m.Post, context.Context) (m.Post, error)
+	GetAllPosts(int, int, context.Context) ([]m.PostView, error)
 	// DeletePost(m.Post, context.Context) error
 }

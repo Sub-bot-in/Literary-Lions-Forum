@@ -2,6 +2,7 @@ package handler
 
 import (
 	"forum/service"
+	"html/template"
 )
 
 type UserHandler struct {
@@ -17,11 +18,13 @@ func NewUserHandler(userService *service.UserService, sessionService *service.Se
 }
 
 type PostHandler struct {
-	service *service.PostService
+	service  *service.PostService
+	template *template.Template
 }
 
-func NewPostHandler(postService *service.PostService) *PostHandler {
+func NewPostHandler(postService *service.PostService, tmpl *template.Template) *PostHandler {
 	return &PostHandler{
-		service: postService,
+		service:  postService,
+		template: tmpl,
 	}
 }

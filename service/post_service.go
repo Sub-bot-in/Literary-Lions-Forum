@@ -29,3 +29,14 @@ func (s *PostService) CreatePost(userID int, input m.CreatePostInput, ctx contex
 	}
 	return createdPost, nil
 }
+
+func (s *PostService) GetAllPosts(page, size int, ctx context.Context) ([]m.PostView, error) {
+	offset := (page - 1) * size
+
+	posts, err := s.repo.GetAllPosts(size, offset, ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return posts, nil
+}
