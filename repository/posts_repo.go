@@ -122,15 +122,15 @@ func (r postRepository) GetAllCategories(ctx context.Context) ([]m.Category, err
 			return nil, fmt.Errorf("%w: something happened during query execution: %w", m.ErrInternalIssue, err)
 		}
 
-		if err := rows.Err(); err != nil {
-			return nil, fmt.Errorf(
-				"%w: something happened during query execution: %w",
-				m.ErrInternalIssue,
-				err,
-			)
-		}
-
 		categories = append(categories, category)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf(
+			"%w: something happened during query execution: %w",
+			m.ErrInternalIssue,
+			err,
+		)
 	}
 
 	return categories, nil
