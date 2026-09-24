@@ -4,6 +4,7 @@ import (
 	"errors"
 	m "forum/models"
 	"html/template"
+	"log"
 	"net/http"
 	"strconv"
 )
@@ -13,6 +14,7 @@ type AppHandler func(http.ResponseWriter, *http.Request) error
 func GlobalErrorHandler(h AppHandler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if err := h(w, r); err != nil {
+			log.Println("HANDLER ERROR:", err)
 			HandleError(w, err)
 		}
 	}
@@ -43,50 +45,49 @@ func HandleError(w http.ResponseWriter, err error) {
 	}
 }
 
-
-//TODO:Mb too much and should be restructurized
+// TODO:Mb too much and should be restructurized
 type ErrorData struct {
-    Code    int
-    Title   string
-    Message string
+	Code    int
+	Title   string
+	Message string
 }
 
 func ErrorHandler(w http.ResponseWriter, r *http.Request) {
-    code, err := strconv.Atoi(r.URL.Query().Get("code"))
+	code, err := strconv.Atoi(r.URL.Query().Get("code"))
 
-    if err != nil || code < 400 || code > 599 {
-        code = http.StatusInternalServerError
-    }
+	if err != nil || code < 400 || code > 599 {
+		code = http.StatusInternalServerError
+	}
 
-    data := ErrorData{
-        Code:    code,
-        Title:   http.StatusText(code),
-        Message: "Something went wrong.",
-    }
+	data := ErrorData{
+		Code:    code,
+		Title:   http.StatusText(code),
+		Message: "Something went wrong.",
+	}
 
-    tmpl, err := template.ParseFiles("templates/login.html",
-	"templates/error.html",)
-    if err != nil {
-        http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-        return
-    }
+	tmpl, err := template.ParseFiles("templates/login.html",
+		"templates/error.html")
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
 
-    if err := tmpl.ExecuteTemplate(w,"error", data); err != nil {
-        return
-    }
+	if err := tmpl.ExecuteTemplate(w, "error", data); err != nil {
+		return
+	}
 }
 
 func RedirectToError(
-    w http.ResponseWriter,
-    r *http.Request,
-    code int,
+	w http.ResponseWriter,
+	r *http.Request,
+	code int,
 ) {
-    url := "/error?code=" + strconv.Itoa(code)
+	url := "/error?code=" + strconv.Itoa(code)
 
-    http.Redirect(
-        w,
-        r,
-        url,
-        http.StatusSeeOther,
-    )
+	http.Redirect(
+		w,
+		r,
+		url,
+		http.StatusSeeOther,
+	)
 }
