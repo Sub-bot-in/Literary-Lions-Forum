@@ -78,6 +78,10 @@ func (r sessionRepository) FindUserBySession(sessionID string, ctx context.Conte
 		&user.Username,
 	)
 
+	if errors.Is(err, sql.ErrNoRows) {
+		return m.AuthUser{}, m.ErrSessionNotFound
+	}
+
 	if err != nil {
 		return m.AuthUser{}, fmt.Errorf("%w: something happened during query execution: %w", m.ErrInternalIssue, err)
 	}
