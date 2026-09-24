@@ -574,6 +574,67 @@ color: white;
 
 }
 
+/* ================= AUTH ================= */
+
+.auth-page {
+    max-width: 520px;
+    margin: 30px auto;
+}
+
+.auth-card {
+    background: white;
+
+    border: 1px solid #ddd8cf;
+    border-radius: 10px;
+
+    padding: 35px;
+}
+
+.auth-card h1 {
+    font-family: Georgia, serif;
+    font-size: 32px;
+
+    margin: 0 0 8px;
+}
+
+.auth-description {
+    color: #777067;
+
+    margin: 0 0 30px;
+}
+
+.auth-section {
+    padding-top: 25px;
+    margin-top: 25px;
+
+    border-top: 1px solid #eeeae3;
+}
+
+.auth-section h2 {
+    font-family: Georgia, serif;
+    font-size: 22px;
+
+    margin: 0 0 18px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+}
+
+.auth-form .button {
+    align-self: flex-start;
+}
+
+.auth-message {
+    margin: 12px 0 0;
+
+    font-size: 14px;
+    color: #777067;
+}
+
 /* ================= NEW POST ================= */
 
 .forum-actions {
