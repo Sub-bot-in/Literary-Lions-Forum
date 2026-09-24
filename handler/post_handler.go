@@ -1,8 +1,6 @@
 package handler
 
 import (
-	"encoding/json"
-	"fmt"
 	"forum/middleware"
 	m "forum/models"
 	"net/http"
@@ -11,27 +9,23 @@ import (
 func (h *PostHandler) CreatePost(w http.ResponseWriter, r *http.Request) error {
 	ctx := r.Context()
 
-	var input m.CreatePostInput
-
-	err := json.NewDecoder(r.Body).Decode(&input)
-	if err != nil {
-		return fmt.Errorf("%w: something is wrong with incoming data: %w", m.ErrInvalidInput, err)
+	input := m.CreatePostInput{
+		Title:   r.FormValue("title"),
+		Content: r.FormValue("content"),
 	}
 
-	userID, ok := ctx.Value("userID").(int)
+	user, ok := ctx.Value(middleware.AuthUserKey).(m.AuthUser)
 	if !ok {
 		return m.ErrUnauthorized
 	}
 
-	createdPost, err := h.service.CreatePost(userID, input, ctx)
+	_, err := h.service.CreatePost(user.ID, input, ctx)
 	if err != nil {
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-
-	return json.NewEncoder(w).Encode(createdPost)
+	http.Redirect(w, r, "/forum", http.StatusSeeOther)
+	return nil
 }
 
 func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error {
