@@ -40,6 +40,7 @@ type SessionRepository interface {
 	CreateSession(m.Session, context.Context) (m.Session, error)
 	FindSessionByID(string, context.Context) (m.Session, error)
 	DeleteSession(string, context.Context) error
+	FindUserBySession(string, context.Context) (m.AuthUser, error)
 }
 
 type PostRepository interface {

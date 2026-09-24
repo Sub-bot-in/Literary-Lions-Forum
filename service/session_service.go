@@ -35,3 +35,8 @@ func (s *SessionService) FindSessionByID(id string, ctx context.Context) (m.Sess
 
 	return session, nil
 }
+
+func (s *SessionService) FindUserBySessionID(sessionID string, ctx context.Context) (m.AuthUser, error) {
+
+	return s.repo.FindUserBySession(sessionID, ctx)
+}

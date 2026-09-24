@@ -8,6 +8,10 @@ import (
 	"net/http"
 )
 
+type contextKey string
+
+const AuthUserKey contextKey = "authUser"
+
 func AuthMiddleware(s *service.SessionService, next http.Handler) http.Handler {
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -17,7 +21,7 @@ func AuthMiddleware(s *service.SessionService, next http.Handler) http.Handler {
 			return
 		}
 
-		session, err := s.FindSessionByID(cookie.Value, r.Context())
+		user, err := s.FindUserBySessionID(cookie.Value, r.Context())
 		if err != nil {
 			switch {
 			case errors.Is(err, m.ErrSessionNotFound),
@@ -32,7 +36,33 @@ func AuthMiddleware(s *service.SessionService, next http.Handler) http.Handler {
 			return
 		}
 
-		ctx := context.WithValue(r.Context(), "userID", session.UserID)
+		ctx := context.WithValue(r.Context(), AuthUserKey, user)
+
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+
+func OptionalAuthMiddleware(s *service.SessionService, next http.Handler) http.Handler {
+
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+
+		cookie, err := r.Cookie("session_id")
+		if err != nil {
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		user, err := s.FindUserBySessionID(
+			cookie.Value,
+			r.Context(),
+		)
+		if err != nil {
+			// no valid session → assume the user is not logged in
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		ctx := context.WithValue(r.Context(), AuthUserKey, user)
 
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
