@@ -61,3 +61,30 @@ func (r sessionRepository) FindSessionByID(id string, ctx context.Context) (m.Se
 func (r sessionRepository) DeleteSession(id string, ctx context.Context) error {
 	return nil
 }
+
+func (r sessionRepository) FindUserBySession(sessionID string, ctx context.Context) (m.AuthUser, error) {
+	query := `
+		SELECT users.id, users.username
+		FROM sessions
+		JOIN users ON sessions.user_id = users.id
+		WHERE sessions.id = ?
+		AND sessions.expires_at > CURRENT_TIMESTAMP
+	`
+
+	var user m.AuthUser
+
+	err := r.db.QueryRowContext(ctx, query, sessionID).Scan(
+		&user.ID,
+		&user.Username,
+	)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return m.AuthUser{}, m.ErrSessionNotFound
+	}
+
+	if err != nil {
+		return m.AuthUser{}, fmt.Errorf("%w: something happened during query execution: %w", m.ErrInternalIssue, err)
+	}
+
+	return user, nil
+}

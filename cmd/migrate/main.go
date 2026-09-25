@@ -36,6 +36,10 @@ func run(args []string) (int, error) {
 		return GENERAL_ERROR, fmt.Errorf("migration failed: %w", err)
 	}
 
+	if err := db.SeedCategories(database); err != nil {
+		return GENERAL_ERROR, fmt.Errorf("failed to seed categories: %w", err)
+	}
+
 	log.Println("All migrations applied successfully!")
 
 	return OK, nil

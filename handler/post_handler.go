@@ -1,34 +1,71 @@
 package handler
 
 import (
-	"encoding/json"
-	"fmt"
+	"forum/helper"
+	"forum/middleware"
 	m "forum/models"
 	"net/http"
+	"strconv"
 )
 
 func (h *PostHandler) CreatePost(w http.ResponseWriter, r *http.Request) error {
 	ctx := r.Context()
 
-	var input m.CreatePostInput
-
-	err := json.NewDecoder(r.Body).Decode(&input)
-	if err != nil {
-		return fmt.Errorf("%w: something is wrong with incoming data: %w", m.ErrInvalidInput, err)
+	input := m.CreatePostInput{
+		Title:   r.FormValue("title"),
+		Content: r.FormValue("content"),
 	}
 
-	userID, ok := ctx.Value("userID").(int)
+	categoryValues := r.Form["category_id"]
+
+	for _, value := range categoryValues {
+		categoryID, err := strconv.Atoi(value)
+		if err != nil {
+			return m.ErrInvalidInput
+		}
+		input.CategoriesIDs = append(input.CategoriesIDs, categoryID)
+	}
+
+	user, ok := ctx.Value(middleware.AuthUserKey).(m.AuthUser)
 	if !ok {
 		return m.ErrUnauthorized
 	}
 
-	createdPost, err := h.service.CreatePost(userID, input, ctx)
+	_, err := h.service.CreatePost(user.ID, input, ctx)
 	if err != nil {
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
+	http.Redirect(w, r, "/forum", http.StatusSeeOther)
+	return nil
+}
 
-	return json.NewEncoder(w).Encode(createdPost)
+func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error {
+	ctx := r.Context()
+
+	page, size, err := helper.GetPaginationParams(r)
+	if err != nil {
+		return m.ErrInvalidInput
+	}
+
+	posts, err := h.service.GetAllPosts(page, size, ctx)
+
+	categories, err := h.service.GetAllCategories(ctx)
+	if err != nil {
+		return err
+	}
+
+	user, loggedIn := ctx.Value(middleware.AuthUserKey).(m.AuthUser)
+
+	data := m.ForumPageData{
+		IsLoggedIn: loggedIn,
+		Posts:      posts,
+		Categories: categories,
+	}
+
+	if loggedIn {
+		data.Username = user.Username
+	}
+
+	return h.template.ExecuteTemplate(w, "index.html", data)
 }

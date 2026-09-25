@@ -2,6 +2,13 @@ package models
 
 import "time"
 
+type ForumPageData struct {
+	IsLoggedIn bool
+	Username   string
+	Posts      []PostView
+	Categories []Category
+}
+
 type User struct {
 	ID           int
 	Email        string
@@ -13,6 +20,11 @@ type UserRegisterInput struct {
 	Email    string `json:"email"`
 	Username string `json:"username"`
 	Password string `json:"password"`
+}
+
+type AuthUser struct {
+	ID       int
+	Username string
 }
 
 type LoginInput struct {
@@ -37,8 +49,18 @@ type Post struct {
 }
 
 type CreatePostInput struct {
-	Title   string
-	Content string
+	Title         string
+	Content       string
+	CategoriesIDs []int
+}
+
+type PostView struct {
+	ID            int
+	Title         string
+	Content       string
+	Username      string
+	CommentsCount int
+	Categories    []Category
 }
 
 type Comment struct {
