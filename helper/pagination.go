@@ -20,7 +20,7 @@ func GetPaginationParams(r *http.Request) (int, int, error) {
 
 	if limitStr := r.URL.Query().Get("size"); limitStr != "" {
 		value, err := strconv.Atoi(limitStr)
-		if err != nil || value < 1 {
+		if err != nil || value < 1 || value > 100 {
 			return 0, 0, fmt.Errorf("Invalid limit")
 		}
 		size = value
