@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"forum/helper"
 	"forum/middleware"
 	m "forum/models"
 	"net/http"
@@ -42,10 +43,12 @@ func (h *PostHandler) CreatePost(w http.ResponseWriter, r *http.Request) error {
 func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error {
 	ctx := r.Context()
 
-	posts, err := h.service.GetAllPosts(1, 10, ctx)
+	page, size, err := helper.GetPaginationParams(r)
 	if err != nil {
-		return err
+		return m.ErrInvalidInput
 	}
+
+	posts, err := h.service.GetAllPosts(page, size, ctx)
 
 	categories, err := h.service.GetAllCategories(ctx)
 	if err != nil {
