@@ -58,7 +58,13 @@ func OptionalAuthMiddleware(s *service.SessionService, next http.Handler) http.H
 		)
 		if err != nil {
 			// no valid session → assume the user is not logged in
-			next.ServeHTTP(w, r)
+			if errors.Is(err, m.ErrSessionNotFound) ||
+				errors.Is(err, m.ErrSessionExpired) {
+				next.ServeHTTP(w, r)
+				return
+			}
+
+			http.Error(w, "internal server error", http.StatusInternalServerError)
 			return
 		}
 
