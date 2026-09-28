@@ -66,11 +66,22 @@ func Migrate(db *sql.DB) error {
 		return migrations[i].version < migrations[j].version
 	})
 
-	// Get current version from DB
+	// Get the database version
 	var currentVersion int
 	err = db.QueryRow("SELECT COALESCE(MAX(version), 0) FROM schema_migrations").Scan(&currentVersion)
 	if err != nil {
 		return fmt.Errorf("failed to get current migration version: %w", err)
+	}
+
+	// If the DB version is newer than the migrations, reject DB
+	// (e.g., if the app was downgraded but the DB remained unchanged)
+	latestKnownV := 0
+	if len(migrations) > 0 {
+		latestKnownV = migrations[len(migrations)-1].version
+	}
+
+	if currentVersion > latestKnownV {
+		return fmt.Errorf("database schema version %d is newer than this binary (newest known migration: %d)", currentVersion, latestKnownV)
 	}
 
 	// Apply pending migrations
