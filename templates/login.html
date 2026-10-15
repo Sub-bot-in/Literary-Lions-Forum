@@ -1,254 +1,59 @@
-{{define "login"}}
 <!doctype html>
-
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Literary Lions</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log in | Literary Lions</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
-
 <body>
-
 <header class="site-header">
-
     <div class="header-container">
-
-        <a href="/forum" class="logo">
-            🦁 Literary Lions
-        </a>
-
+        <a href="/forum" class="logo">🦁 Literary Lions</a>
         <nav class="main-navigation">
             <a href="/forum#categories">Categories</a>
             <a href="/forum#recent-posts">Recent Posts</a>
         </nav>
-
     </div>
-
 </header>
-
-
 <main class="main-container">
-
     <div class="auth-page">
-
-        <div class="auth-card">
-
-            <h1>Literary Lions</h1>
-
-            <p class="auth-description">
-                Join the community or log in to continue.
-            </p>
-
-
-            <!-- ================= REGISTER ================= -->
-
-            <section class="auth-section">
-
-                <h2>Create account</h2>
-
-                <form id="registerForm" class="auth-form">
-
-                    <div class="form-group">
-
-                        <label for="registerEmail">
-                            Email
-                        </label>
-
-                        <input
-                            type="email"
-                            id="registerEmail"
-                            placeholder="Email"
-                            required
-                        >
-
-                    </div>
-
-
-                    <div class="form-group">
-
-                        <label for="registerUsername">
-                            Username
-                        </label>
-
-                        <input
-                            type="text"
-                            id="registerUsername"
-                            placeholder="Username"
-                            required
-                        >
-
-                    </div>
-
-
-                    <div class="form-group">
-
-                        <label for="registerPassword">
-                            Password
-                        </label>
-
-                        <input
-                            type="password"
-                            id="registerPassword"
-                            placeholder="Password"
-                            required
-                        >
-
-                    </div>
-
-
-                    <button
-                        type="submit"
-                        class="button button-primary"
-                    >
-                        Register
-                    </button>
-
-                </form>
-
-                <p
-                    id="registerMessage"
-                    class="auth-message"
-                ></p>
-
-            </section>
-
-
-            <!-- ================= LOGIN ================= -->
-
-            <section class="auth-section">
-
-                <h2>Login</h2>
-
-                <form id="loginForm" class="auth-form">
-
-                    <div class="form-group">
-
-                        <label for="login">
-                            Email
-                        </label>
-
-                        <input
-                            type="email"
-                            id="login"
-                            placeholder="Email"
-                            required
-                        >
-
-                    </div>
-
-
-                    <div class="form-group">
-
-                        <label for="loginPassword">
-                            Password
-                        </label>
-
-                        <input
-                            type="password"
-                            id="loginPassword"
-                            placeholder="Password"
-                            required
-                        >
-
-                    </div>
-
-
-                    <button
-                        type="submit"
-                        class="button button-primary"
-                    >
-                        Login
-                    </button>
-
-                </form>
-
-                <p
-                    id="loginMessage"
-                    class="auth-message"
-                ></p>
-
-            </section>
-
-        </div>
-
+        <section class="auth-card">
+            <h1>Log in</h1>
+            <p class="auth-description">Welcome back to Literary Lions.</p>
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label for="login">Email</label>
+                    <input type="email" id="login" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="button button-primary">Log in</button>
+            </form>
+            <p id="loginMessage" class="auth-message"></p>
+            <p>Don't have an account? <a href="/register">Register</a></p>
+        </section>
     </div>
-
 </main>
-
-
 <script>
-    const registerForm = document.getElementById("registerForm");
-
-    registerForm.addEventListener("submit", async function (event) {
+    document.getElementById("loginForm").addEventListener("submit", async (event) => {
         event.preventDefault();
-
-        const data = {
-            email: document.getElementById("registerEmail").value,
-            username: document.getElementById("registerUsername").value,
-            password: document.getElementById("registerPassword").value,
-        };
-
-        const response = await fetch("/forum/account", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-        });
-
-        const message = document.getElementById("registerMessage");
-
-        if (response.ok) {
-            const user = await response.json();
-
-            message.textContent =
-                "Account created: " + user.username;
-        } else {
-            message.textContent = await response.text();
-        }
-    });
-
-
-    const loginForm = document.getElementById("loginForm");
-
-    loginForm.addEventListener("submit", async function (event) {
-        event.preventDefault();
-
-        const data = {
-            login: document.getElementById("login").value,
-            password: document.getElementById("loginPassword").value,
-        };
-
         const response = await fetch("/forum/login", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                login: document.getElementById("login").value,
+                password: document.getElementById("loginPassword").value,
+            }),
         });
-
-        const message = document.getElementById("loginMessage");
-
         if (response.ok) {
-            const user = await response.json();
-
-            message.textContent =
-                "Logged in as: " + user.username;
+            window.location.href = "/forum";
         } else {
-            message.textContent = await response.text();
+            document.getElementById("loginMessage").textContent = await response.text();
         }
     });
 </script>
-
 </body>
 </html>
-{{end}}

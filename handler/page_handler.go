@@ -239,22 +239,26 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 	//tmpl.Execute(w, data)
 	if err != nil {
 		fmt.Printf("err: %v\n", err)
-//		 RedirectToError(w, r, http.StatusNotFound)
+		//		 RedirectToError(w, r, http.StatusNotFound)
 		return
 	}
 
 }
-func AuthPage(w http.ResponseWriter, r *http.Request) {
-	tmpl, err := template.ParseFiles(
-		"templates/login.html",
-	)
-	if err != nil {
-		fmt.Printf("err: %v\n", err)
-	}
-	data := 3
-	err = tmpl.ExecuteTemplate(w, "login", data)
-	if err != nil {
-		fmt.Printf("err: %v\n", err)
-	}
+func LoginPage(w http.ResponseWriter, r *http.Request) {
+	renderAuthPage(w, "templates/login.html")
+}
 
+func RegisterPage(w http.ResponseWriter, r *http.Request) {
+	renderAuthPage(w, "templates/register.html")
+}
+
+func renderAuthPage(w http.ResponseWriter, path string) {
+	tmpl, err := template.ParseFiles(path)
+	if err != nil {
+		http.Error(w, "Unable to load page", http.StatusInternalServerError)
+		return
+	}
+	if err := tmpl.Execute(w, nil); err != nil {
+		fmt.Printf("render page: %v\\n", err)
+	}
 }
