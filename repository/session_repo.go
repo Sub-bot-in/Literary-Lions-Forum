@@ -57,8 +57,11 @@ func (r sessionRepository) FindSessionByID(id string, ctx context.Context) (m.Se
 
 }
 
-// TODO Delete session.
 func (r sessionRepository) DeleteSession(id string, ctx context.Context) error {
+	_, err := r.db.ExecContext(ctx, `DELETE FROM sessions WHERE id = ?`, id)
+	if err != nil {
+		return fmt.Errorf("%w: failed to delete session: %w", m.ErrInternalIssue, err)
+	}
 	return nil
 }
 
