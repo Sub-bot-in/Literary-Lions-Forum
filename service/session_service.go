@@ -37,6 +37,9 @@ func (s *SessionService) FindSessionByID(id string, ctx context.Context) (m.Sess
 }
 
 func (s *SessionService) FindUserBySessionID(sessionID string, ctx context.Context) (m.AuthUser, error) {
-
 	return s.repo.FindUserBySession(sessionID, ctx)
+}
+
+func (s *SessionService) DeleteSession(sessionID string, ctx context.Context) error {
+	return s.repo.DeleteSession(sessionID, ctx)
 }

@@ -31,9 +31,9 @@
                 👤 {{.Username}}
             </span>
 
-            <a href="/logout" class="button button-secondary">
-                Logout
-            </a>
+            <form action="/logout" method="POST">
+                <button type="submit" class="button button-secondary">Logout</button>
+            </form>
 
         {{else}}
 
@@ -45,7 +45,7 @@
                 Login
             </a>
 
-            <a href="/login" class="button button-primary">
+            <a href="/register" class="button button-primary">
                 Register
             </a>
 
@@ -323,7 +323,7 @@
             {{else}}
 
                 <a
-                    href="/login"
+                    href="/register"
                     class="button button-primary"
                 >
                     Register
@@ -356,7 +356,7 @@
 
     <div>
         <a href="/login">Login</a>
-        <a href="/login">Register</a>
+        <a href="/register">Register</a>
     </div>
 
 </div>
