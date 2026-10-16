@@ -1,6 +1,6 @@
 -- This migration adds possibility to assign files to comments
 
-CREATE TABLE comment_attachments (
+CREATE TABLE comment_files (
     comment_id INTEGER NOT NULL,
     file_id    INTEGER NOT NULL,
     PRIMARY KEY (comment_id, file_id),
@@ -8,4 +8,4 @@ CREATE TABLE comment_attachments (
     FOREIGN KEY (file_id) REFERENCES files(id) ON DELETE CASCADE
 );
 
-CREATE INDEX idx_comment_attachments_file ON comment_attachments(file_id);
+CREATE INDEX idx_comment_files_file ON comment_files(file_id);
