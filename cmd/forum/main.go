@@ -30,6 +30,10 @@ func main() {
 	}
 	defer database.Close()
 
+	if err := db.CheckSchemaVersion(database); err != nil {
+		log.Fatal(err)
+	}
+
 	appPort := ":" + os.Getenv("PORT")
 	if appPort == ":" {
 		appPort = ":8080"

@@ -93,6 +93,22 @@ On a fresh checkout this creates forum.db with all tables and indexes. Migrator 
 
 _Note_: A forum.db from before the migrations switch (tables present, no schema_migrations journal) can't be upgraded by this command - delete forum.db and run up to rebuild.
 
+### Migration file naming
+
+The migrator reads every file in db/migrations/ and stops with `wrong name format` or `wrong file extension` if one name does not follow this convention:
+
+```plaintext
+<version>_<description>.sql
+```
+
+- `<version>` is a decimal number, usually consisting of 3 digits. The migrator compares versions as numbers, so `010_x.sql` comes after `009_y.sql`.
+- The first underscore separates the version from the description. The description can contain more underscores inside.
+- The description accepts only ASCII letters, digits and underscores, and it must contain at least two letters. Hyphens, dots and spaces are rejected.
+- The file must end in `.sql`. No other extension is accepted.
+- Version of a new migration you about to add must be higher than the latest recorded version in `schema_migrations`, and each version must be unique. A file with a version that is lower is skipped without a message. A duplicate version makes the run fail when the migrator writes the journal row.
+
+Example: `004_add_user_avatar.sql` is version 4 with the description `add_user_avatar`.
+
 ## Makefile
 
 In our project, `make` simplifies applying migrations and starting the forum app via the Makefile. For example:
