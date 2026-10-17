@@ -89,9 +89,27 @@ To initialize an empty database, run the migrator from the directory that holds 
 go run ./cmd/migrate up
 ```
 
-On a fresh checkout this creates forum.db with all tables and indexes. Migrator then journals the latest version and the filename of latest migration applied (e.g.001_init.sql). Running it again is safe - already applied migrations are skipped. To change the schema, add the next-numbered file (e.g. 002_add_x.sql) and run up again; applied files are frozen, so never edit one that has already run.
+On a fresh checkout this creates forum.db with all tables and indexes. Migrator then journals the latest version and the filename of latest migration applied (e.g. 001_init.sql). Running it again is safe - already applied migrations are skipped. To change the schema, add the next-numbered file (e.g. 002_add_x.sql) and run up again; applied files are frozen, so never edit migration file that has already been applied.
+
+Forum also compares versions of latest apllied migration with migrations in db/migrations/, and fails to run if any unapplied migration detected.
 
 _Note_: A forum.db from before the migrations switch (tables present, no schema_migrations journal) can't be upgraded by this command - delete forum.db and run up to rebuild.
+
+### Migration file naming
+
+The migrator app (./cmd/migrate/main.go) reads every file in db/migrations/ and stops with `wrong name format` or `wrong file extension` if one name does not follow this convention:
+
+```plaintext
+<version>_<description>.sql
+```
+
+- `<version>` is a decimal number, usually consisting of 3 digits. The migrator compares versions as numbers, so `010_x.sql` comes after `009_y.sql`.
+- The first underscore separates the version from the description. The description can contain more underscores inside.
+- The description accepts only ASCII letters, digits and underscores, and it must contain at least two letters. Hyphens, dots and spaces are rejected.
+- The file must end in `.sql`. No other extension is accepted.
+- Version of a new migration you about to add must be higher than the latest recorded version in `schema_migrations`, and each version must be unique. A file with a version that is lower is skipped without a message. A duplicate version makes the run fail when the migrator writes the journal row.
+
+Example: `004_add_user_avatar.sql` is version 4 with the description `add_user_avatar`.
 
 ## Makefile
 
