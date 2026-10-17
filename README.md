@@ -89,13 +89,15 @@ To initialize an empty database, run the migrator from the directory that holds 
 go run ./cmd/migrate up
 ```
 
-On a fresh checkout this creates forum.db with all tables and indexes. Migrator then journals the latest version and the filename of latest migration applied (e.g.001_init.sql). Running it again is safe - already applied migrations are skipped. To change the schema, add the next-numbered file (e.g. 002_add_x.sql) and run up again; applied files are frozen, so never edit one that has already run.
+On a fresh checkout this creates forum.db with all tables and indexes. Migrator then journals the latest version and the filename of latest migration applied (e.g. 001_init.sql). Running it again is safe - already applied migrations are skipped. To change the schema, add the next-numbered file (e.g. 002_add_x.sql) and run up again; applied files are frozen, so never edit migration file that has already been applied.
+
+Forum also compares versions of latest apllied migration with migrations in db/migrations/, and fails to run if any unapplied migration detected.
 
 _Note_: A forum.db from before the migrations switch (tables present, no schema_migrations journal) can't be upgraded by this command - delete forum.db and run up to rebuild.
 
 ### Migration file naming
 
-The migrator reads every file in db/migrations/ and stops with `wrong name format` or `wrong file extension` if one name does not follow this convention:
+The migrator app (./cmd/migrate/main.go) reads every file in db/migrations/ and stops with `wrong name format` or `wrong file extension` if one name does not follow this convention:
 
 ```plaintext
 <version>_<description>.sql
