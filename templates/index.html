@@ -240,11 +240,11 @@
                     </a>
 
                     <div class="post-category">
-
-                        <a href="/categories/{{.ID}}">
-                            📚
-                        </a>
-
+                        {{range .Categories}}
+                            <a href="/categories/{{.ID}}">
+                                📚 {{.Name}}
+                            </a>
+                        {{end}}
                     </div>
 
                 </div>
