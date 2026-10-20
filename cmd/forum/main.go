@@ -67,6 +67,9 @@ func main() {
 	// 3. Register the handler to your custom mux, stripping the path prefix
 	mux.Handle("/static/", http.StripPrefix("/static/", staticHandler))
 
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/forum", http.StatusSeeOther)
+	})
 	mux.HandleFunc("GET /login", h.LoginPage)
 	mux.HandleFunc("GET /register", h.RegisterPage)
 	mux.Handle("POST /logout", h.GlobalErrorHandler(userHandler.Logout))
