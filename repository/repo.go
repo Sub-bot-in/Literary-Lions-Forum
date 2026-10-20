@@ -18,6 +18,10 @@ type postRepository struct {
 	db *sql.DB
 }
 
+type categoryRepository struct {
+	db *sql.DB
+}
+
 func NewUserRepository(db *sql.DB) UserRepository {
 	return userRepository{db: db}
 }
@@ -28,6 +32,10 @@ func NewSessionRepository(db *sql.DB) SessionRepository {
 
 func NewPostRepository(db *sql.DB) PostRepository {
 	return postRepository{db: db}
+}
+
+func NewCategoryRepository(db *sql.DB) CategoryRepository {
+	return categoryRepository{db: db}
 }
 
 type UserRepository interface {
@@ -49,4 +57,9 @@ type PostRepository interface {
 	GetAllCategories(context.Context) ([]m.Category, error)
 	GetCategoriesForPosts([]int, context.Context) (map[int][]m.Category, error)
 	// DeletePost(m.Post, context.Context) error
+}
+
+type CategoryRepository interface {
+	GetAll(context.Context) ([]m.Category, error)
+	FindByID(int, context.Context) (m.Category, error)
 }
