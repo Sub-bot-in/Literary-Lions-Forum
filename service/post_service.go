@@ -116,3 +116,12 @@ func paginationOffset(page, size int) (int, error) {
 	}
 	return (page - 1) * size, nil
 }
+
+func (s *PostService) GetPostByID(id int, ctx context.Context) (m.PostView, error) {
+	post, err := s.repo.GetPostByID(id, ctx)
+	if err != nil {
+		return m.PostView{}, err
+	}
+
+	return post, nil
+}

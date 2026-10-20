@@ -57,6 +57,7 @@ type PostRepository interface {
 	GetPostsByCategory(int, int, int, context.Context) ([]m.PostView, error)
 
 	GetCategoriesForPosts([]int, context.Context) (map[int][]m.Category, error)
+	GetPostByID(int, context.Context) (m.PostView, error)
 	// DeletePost(m.Post, context.Context) error
 }
 

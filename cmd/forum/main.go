@@ -82,6 +82,7 @@ func main() {
 	mux.HandleFunc("GET /categories", h.GlobalErrorHandler(categoryHandler.GetAll))
 	mux.HandleFunc("GET /api/categories/{categoryID}", h.GlobalErrorHandler(categoryHandler.GetJSONByID))
 	mux.Handle("GET /categories/{categoryID}", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(categoryHandler.GetByID)))
+	mux.Handle("GET /posts/{id}", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetPost)))
 
 	srv := &http.Server{
 		Addr:         appPort,
