@@ -42,7 +42,7 @@ func (s *PostService) validateCategoryIDs(ids []int, ctx context.Context) ([]int
 		return nil, nil
 	}
 
-	categories, err := s.repo.GetAllCategories(ctx)
+	categories, err := s.categoryRepo.GetAll(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -77,8 +77,4 @@ func (s *PostService) GetAllPosts(page, size int, ctx context.Context) ([]m.Post
 	}
 
 	return posts, nil
-}
-
-func (s *PostService) GetAllCategories(ctx context.Context) ([]m.Category, error) {
-	return s.repo.GetAllCategories(ctx)
 }

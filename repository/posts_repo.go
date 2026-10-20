@@ -115,47 +115,6 @@ func (r postRepository) GetAllPosts(size, offset int, ctx context.Context) ([]m.
 	return posts, nil
 }
 
-func (r postRepository) GetAllCategories(ctx context.Context) ([]m.Category, error) {
-	query := `
- 		SELECT id, name
-   		FROM categories
-     	ORDER BY name
-	`
-
-	rows, err := r.db.QueryContext(ctx, query)
-	if err != nil {
-		return nil, fmt.Errorf("%w: something happened during query execution: %w", m.ErrInternalIssue, err)
-	}
-	defer rows.Close()
-
-	var categories []m.Category
-
-	for rows.Next() {
-		var category m.Category
-
-		err := rows.Scan(
-			&category.ID,
-			&category.Name,
-		)
-
-		if err != nil {
-			return nil, fmt.Errorf("%w: something happened during query execution: %w", m.ErrInternalIssue, err)
-		}
-
-		categories = append(categories, category)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf(
-			"%w: something happened during query execution: %w",
-			m.ErrInternalIssue,
-			err,
-		)
-	}
-
-	return categories, nil
-}
-
 func (r postRepository) GetCategoriesForPosts(postIDs []int, ctx context.Context) (map[int][]m.Category, error) {
 	result := make(map[int][]m.Category)
 

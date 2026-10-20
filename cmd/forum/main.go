@@ -45,16 +45,20 @@ func main() {
 	userRepo := r.NewUserRepository(database)
 	sessionRepo := r.NewSessionRepository(database)
 	postRepo := r.NewPostRepository(database)
+	categoryRepo := r.NewCategoryRepository(database)
 
 	userService := s.NewUserService(userRepo)
 	sessionService := s.NewSessionService(sessionRepo)
-	postService := s.NewPostService(postRepo)
+	postService := s.NewPostService(postRepo, categoryRepo)
+	categoryService := s.NewCategoryService(categoryRepo)
 
 	userHandler := h.NewUserHandler(userService, sessionService)
 	postHandler := h.NewPostHandler(
 		postService,
+		categoryService,
 		templates,
 	)
+	categoryHandler := h.NewCategoryHandler(categoryService)
 
 	mux := http.NewServeMux()
 
@@ -72,6 +76,8 @@ func main() {
 	mux.HandleFunc("GET /error", h.ErrorHandler)
 	mux.Handle("GET /forum", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetAllPosts)))
 	mux.Handle("POST /posts", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.CreatePost)))
+	mux.HandleFunc("GET /categories", h.GlobalErrorHandler(categoryHandler.GetAll))
+	mux.HandleFunc("GET /categories/{categoryID}", h.GlobalErrorHandler(categoryHandler.GetByID))
 
 	srv := &http.Server{
 		Addr:         appPort,

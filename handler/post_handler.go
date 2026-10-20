@@ -49,8 +49,11 @@ func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error 
 	}
 
 	posts, err := h.service.GetAllPosts(page, size, ctx)
+	if err != nil {
+		return err
+	}
 
-	categories, err := h.service.GetAllCategories(ctx)
+	categories, err := h.categoryService.GetAll(ctx)
 	if err != nil {
 		return err
 	}

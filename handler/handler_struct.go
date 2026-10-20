@@ -18,13 +18,23 @@ func NewUserHandler(userService *service.UserService, sessionService *service.Se
 }
 
 type PostHandler struct {
-	service  *service.PostService
-	template *template.Template
+	service         *service.PostService
+	categoryService *service.CategoryService
+	template        *template.Template
 }
 
-func NewPostHandler(postService *service.PostService, tmpl *template.Template) *PostHandler {
+type CategoryHandler struct {
+	service *service.CategoryService
+}
+
+func NewPostHandler(postService *service.PostService, categoryService *service.CategoryService, tmpl *template.Template) *PostHandler {
 	return &PostHandler{
-		service:  postService,
-		template: tmpl,
+		service:         postService,
+		categoryService: categoryService,
+		template:        tmpl,
 	}
+}
+
+func NewCategoryHandler(categoryService *service.CategoryService) *CategoryHandler {
+	return &CategoryHandler{service: categoryService}
 }
