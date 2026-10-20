@@ -49,6 +49,9 @@ func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error 
 	}
 
 	posts, err := h.service.GetAllPosts(page, size, ctx)
+	if err != nil {
+		return err
+	}
 
 	categories, err := h.service.GetAllCategories(ctx)
 	if err != nil {
@@ -68,4 +71,31 @@ func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error 
 	}
 
 	return h.template.ExecuteTemplate(w, "index.html", data)
+}
+
+func (h *PostHandler) GetPost(w http.ResponseWriter, r *http.Request) error {
+	ctx := r.Context()
+
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil || id <= 0 {
+		return m.ErrBadRequest
+	}
+
+	post, err := h.service.GetPostByID(id, ctx)
+	if err != nil {
+		return err
+	}
+
+	user, loggedIn := ctx.Value(middleware.AuthUserKey).(m.AuthUser)
+
+	data := m.PostPageData{
+		IsLoggedIn: loggedIn,
+		Post:       post,
+	}
+
+	if loggedIn {
+		data.Username = user.Username
+	}
+
+	return h.template.ExecuteTemplate(w, "post.html", data)
 }

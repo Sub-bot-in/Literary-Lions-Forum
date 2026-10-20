@@ -72,6 +72,7 @@ func main() {
 	mux.HandleFunc("GET /error", h.ErrorHandler)
 	mux.Handle("GET /forum", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetAllPosts)))
 	mux.Handle("POST /posts", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.CreatePost)))
+	mux.Handle("GET /posts/{id}", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetPost)))
 
 	srv := &http.Server{
 		Addr:         appPort,
