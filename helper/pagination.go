@@ -3,7 +3,10 @@ package helper
 import (
 	"fmt"
 	"net/http"
+	"net/url"
 	"strconv"
+
+	m "forum/models"
 )
 
 func GetPaginationParams(r *http.Request) (int, int, error) {
@@ -26,5 +29,33 @@ func GetPaginationParams(r *http.Request) (int, int, error) {
 		size = value
 	}
 
+	maxInt := int(^uint(0) >> 1)
+	if page-1 > maxInt/size {
+		return 0, 0, fmt.Errorf("Invalid page")
+	}
+
 	return page, size, nil
+}
+
+func NewPaginationData(path string, page, size int, hasNext bool) m.PaginationData {
+	pagination := m.PaginationData{
+		Page:        page,
+		HasPrevious: page > 1,
+		HasNext:     hasNext,
+	}
+
+	if pagination.HasPrevious {
+		pagination.PreviousURL = paginationURL(path, page-1, size)
+	}
+	if hasNext {
+		pagination.NextURL = paginationURL(path, page+1, size)
+	}
+	return pagination
+}
+
+func paginationURL(path string, page, size int) string {
+	query := url.Values{}
+	query.Set("page", strconv.Itoa(page))
+	query.Set("size", strconv.Itoa(size))
+	return path + "?" + query.Encode()
 }

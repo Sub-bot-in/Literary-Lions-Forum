@@ -1,0 +1,69 @@
+{{define "category"}}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Category.Name}} | Literary Lions</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+{{template "header" .}}
+
+<main class="main-container">
+    <section class="forum-header">
+        <div>
+            <h1>{{.Category.Name}}</h1>
+            <p>Discussions in this category.</p>
+        </div>
+        <a href="/forum#categories" class="button button-secondary">All categories</a>
+    </section>
+
+    <section class="forum-section">
+        <div class="section-title">
+            <h2>Discussions</h2>
+            <p>Posts filed under {{.Category.Name}}.</p>
+        </div>
+
+        <div class="posts-list">
+            {{range .Posts}}
+            <article class="post">
+                <div class="post-header">
+                    <a href="/posts/{{.ID}}" class="post-title">{{.Title}}</a>
+                    <div class="post-category">
+                        {{range .Categories}}
+                        <a href="/categories/{{.ID}}">{{.Name}}</a>
+                        {{end}}
+                    </div>
+                </div>
+                <div class="post-content">
+                    <p>{{.Content}}</p>
+                </div>
+                <div class="post-information">
+                    <span>👤 {{.Username}}</span>
+                    <span>💬 {{.CommentsCount}} comments</span>
+                </div>
+                <div class="post-actions">
+                    <a href="/posts/{{.ID}}" class="button button-secondary">View Discussion</a>
+                    {{if $.IsLoggedIn}}
+                    <a href="/posts/{{.ID}}#comment" class="button button-secondary">Add Comment</a>
+                    {{end}}
+                </div>
+            </article>
+            {{else}}
+            <div class="empty-state">
+                <h3>No discussions in this category yet</h3>
+                <p>Visit the forum to explore other discussions.</p>
+                <a href="/forum" class="button button-primary">Back to forum</a>
+            </div>
+            {{end}}
+        </div>
+
+        {{template "pagination" .Pagination}}
+    </section>
+</main>
+
+{{template "footer" .}}
+</body>
+</html>
+{{end}}

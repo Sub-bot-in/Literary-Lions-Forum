@@ -25,6 +25,9 @@ func HandleError(w http.ResponseWriter, err error) {
 	case errors.Is(err, m.ErrUserNotFound):
 		http.Error(w, "user not found", http.StatusNotFound)
 
+	case errors.Is(err, m.ErrCategoryNotFound):
+		http.Error(w, "category not found", http.StatusNotFound)
+
 	case errors.Is(err, m.ErrInvalidCredentials):
 		http.Error(w, "invalid email or password", http.StatusUnauthorized)
 

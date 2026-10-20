@@ -48,12 +48,12 @@ func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error 
 		return m.ErrInvalidInput
 	}
 
-	posts, err := h.service.GetAllPosts(page, size, ctx)
+	posts, hasNext, err := h.service.GetAllPosts(page, size, ctx)
 	if err != nil {
 		return err
 	}
 
-	categories, err := h.service.GetAllCategories(ctx)
+	categories, err := h.categoryService.GetAll(ctx)
 	if err != nil {
 		return err
 	}
@@ -64,6 +64,7 @@ func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error 
 		IsLoggedIn: loggedIn,
 		Posts:      posts,
 		Categories: categories,
+		Pagination: helper.NewPaginationData("/forum", page, size, hasNext),
 	}
 
 	if loggedIn {

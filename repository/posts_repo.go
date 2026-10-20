@@ -56,18 +56,31 @@ func (r postRepository) CreatePost(post m.Post, categoryIDs []int, ctx context.C
 }
 
 func (r postRepository) GetAllPosts(size, offset int, ctx context.Context) ([]m.PostView, error) {
+	return r.getPosts(size, offset, 0, ctx)
+}
+
+func (r postRepository) GetPostsByCategory(categoryID, size, offset int, ctx context.Context) ([]m.PostView, error) {
+	return r.getPosts(size, offset, categoryID, ctx)
+}
+
+func (r postRepository) getPosts(size, offset, categoryID int, ctx context.Context) ([]m.PostView, error) {
 	query := `
         SELECT posts.id, posts.title, posts.content,
                users.username, COUNT(comments.id)
         FROM posts
         JOIN users ON posts.user_id = users.id
         LEFT JOIN comments ON comments.post_id = posts.id
+        WHERE (? = 0 OR EXISTS (
+            SELECT 1 FROM post_categories
+            WHERE post_categories.post_id = posts.id
+              AND post_categories.category_id = ?
+        ))
         GROUP BY posts.id, posts.title, posts.content, users.username
         ORDER BY posts.created_at DESC
         LIMIT ? OFFSET ?
     `
 
-	rows, err := r.db.QueryContext(ctx, query, size, offset)
+	rows, err := r.db.QueryContext(ctx, query, categoryID, categoryID, size, offset)
 	if err != nil {
 		return nil, fmt.Errorf("%w: failed to get posts: %w", m.ErrInternalIssue, err)
 	}
@@ -115,47 +128,6 @@ func (r postRepository) GetAllPosts(size, offset int, ctx context.Context) ([]m.
 	}
 
 	return posts, nil
-}
-
-func (r postRepository) GetAllCategories(ctx context.Context) ([]m.Category, error) {
-	query := `
- 		SELECT id, name
-   		FROM categories
-     	ORDER BY name
-	`
-
-	rows, err := r.db.QueryContext(ctx, query)
-	if err != nil {
-		return nil, fmt.Errorf("%w: something happened during query execution: %w", m.ErrInternalIssue, err)
-	}
-	defer rows.Close()
-
-	var categories []m.Category
-
-	for rows.Next() {
-		var category m.Category
-
-		err := rows.Scan(
-			&category.ID,
-			&category.Name,
-		)
-
-		if err != nil {
-			return nil, fmt.Errorf("%w: something happened during query execution: %w", m.ErrInternalIssue, err)
-		}
-
-		categories = append(categories, category)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf(
-			"%w: something happened during query execution: %w",
-			m.ErrInternalIssue,
-			err,
-		)
-	}
-
-	return categories, nil
 }
 
 func (r postRepository) GetCategoriesForPosts(postIDs []int, ctx context.Context) (map[int][]m.Category, error) {

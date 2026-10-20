@@ -7,6 +7,23 @@ type ForumPageData struct {
 	Username   string
 	Posts      []PostView
 	Categories []Category
+	Pagination PaginationData
+}
+
+type CategoryPageData struct {
+	IsLoggedIn bool
+	Username   string
+	Category   Category
+	Posts      []PostView
+	Pagination PaginationData
+}
+
+type PaginationData struct {
+	Page        int
+	HasPrevious bool
+	HasNext     bool
+	PreviousURL string
+	NextURL     string
 }
 
 type User struct {
@@ -74,8 +91,8 @@ type Comment struct {
 }
 
 type Category struct {
-	ID   int
-	Name string
+	ID   int    `json:"id"`
+	Name string `json:"name"`
 }
 
 type Session struct {

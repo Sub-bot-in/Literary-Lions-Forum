@@ -19,5 +19,6 @@ var (
 	ErrSessionNotFound    = errors.New("session not found")
 	ErrSessionExpired     = errors.New("session is expired")
 	ErrUnauthorized       = errors.New("user is unauthorized")
+	ErrCategoryNotFound   = errors.New("category not found")
 	ErrPostNotFound       = errors.New("post not found")
 )

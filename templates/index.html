@@ -19,8 +19,8 @@
     </a>
 
     <nav class="main-navigation">
-        <a href="#categories">Categories</a>
-        <a href="#recent-posts">Recent Posts</a>
+        <a href="/forum#categories">Categories</a>
+        <a href="/forum#recent-posts">Recent Posts</a>
     </nav>
 
     <div class="authentication">
@@ -57,7 +57,39 @@
 
 </header>
 {{end}}
- {{template "header" .}}
+
+{{define "footer"}}
+<footer class="site-footer">
+    <div class="footer-container">
+        <div>
+            <strong>🦁 Literary Lions</strong>
+            <p>A forum for passionate readers.</p>
+        </div>
+        {{if not .IsLoggedIn}}
+        <div>
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+        </div>
+        {{end}}
+    </div>
+</footer>
+{{end}}
+
+{{define "pagination"}}
+{{if or .HasPrevious .HasNext}}
+<nav class="post-actions" aria-label="Pages">
+    {{if .HasPrevious}}
+    <a class="button button-secondary" href="{{.PreviousURL}}">Previous</a>
+    {{end}}
+    <span>{{.Page}}</span>
+    {{if .HasNext}}
+    <a class="button button-secondary" href="{{.NextURL}}">Next</a>
+    {{end}}
+</nav>
+{{end}}
+{{end}}
+
+{{template "header" .}}
 
 <main class="main-container">
 
@@ -351,30 +383,11 @@
 
     </div>
 
+    {{template "pagination" .Pagination}}
 </section>
 
 </main>
 
-<!-- ================= FOOTER ================= -->
-
-<footer class="site-footer">
-
-<div class="footer-container">
-
-    <div>
-        <strong>🦁 Literary Lions</strong>
-        <p>
-            A forum for passionate readers.
-        </p>
-    </div>
-
-    <div>
-        <a href="/login">Login</a>
-        <a href="/register">Register</a>
-    </div>
-
-</div>
-
-</footer>
+{{template "footer" .}}
 
 </body> </html>
