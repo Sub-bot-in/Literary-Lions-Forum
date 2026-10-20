@@ -65,10 +65,12 @@
             <strong>🦁 Literary Lions</strong>
             <p>A forum for passionate readers.</p>
         </div>
+        {{if not .IsLoggedIn}}
         <div>
             <a href="/login">Login</a>
             <a href="/register">Register</a>
         </div>
+        {{end}}
     </div>
 </footer>
 {{end}}
