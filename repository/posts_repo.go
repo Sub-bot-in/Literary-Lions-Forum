@@ -2,6 +2,8 @@ package repository
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	m "forum/models"
 	"strings"
@@ -206,4 +208,43 @@ func (r postRepository) GetCategoriesForPosts(postIDs []int, ctx context.Context
 	}
 
 	return result, nil
+}
+
+func (r postRepository) GetPostByID(id int, ctx context.Context) (m.PostView, error) {
+	query := `
+        SELECT posts.id, posts.title, posts.content,
+               users.username, COUNT(comments.id)
+        FROM posts
+        JOIN users ON posts.user_id = users.id
+        LEFT JOIN comments ON comments.post_id = posts.id
+        WHERE posts.id = ?
+        GROUP BY posts.id, posts.title, posts.content, users.username
+    `
+
+	var post m.PostView
+
+	err := r.db.QueryRowContext(ctx, query, id).Scan(
+		&post.ID,
+		&post.Title,
+		&post.Content,
+		&post.Username,
+		&post.CommentsCount,
+	)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return m.PostView{}, m.ErrPostNotFound
+	}
+
+	if err != nil {
+		return m.PostView{}, fmt.Errorf("%w: failed to get post: %v", m.ErrInternalIssue, err)
+	}
+
+	categoriesByPost, err := r.GetCategoriesForPosts([]int{id}, ctx)
+	if err != nil {
+		return m.PostView{}, err
+	}
+
+	post.Categories = categoriesByPost[id]
+
+	return post, nil
 }

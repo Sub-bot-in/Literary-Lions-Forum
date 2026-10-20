@@ -82,3 +82,12 @@ func (s *PostService) GetAllPosts(page, size int, ctx context.Context) ([]m.Post
 func (s *PostService) GetAllCategories(ctx context.Context) ([]m.Category, error) {
 	return s.repo.GetAllCategories(ctx)
 }
+
+func (s *PostService) GetPostByID(id int, ctx context.Context) (m.PostView, error) {
+	post, err := s.repo.GetPostByID(id, ctx)
+	if err != nil {
+		return m.PostView{}, err
+	}
+
+	return post, nil
+}

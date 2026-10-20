@@ -735,3 +735,33 @@ color: white;
     display: flex;
     justify-content: flex-end;
 }
+
+
+/* ================= SINGLE POST ================= */
+
+.post-page .post-title {
+    font-size: 30px;
+    color: #292621;
+    margin: 0 0 12px;
+}
+
+.post-page .post-content {
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+.post-page .post-content p {
+    font-size: 16px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+.back-link {
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #98752e;
+}
+
+.back-link a:hover {
+    text-decoration: underline;
+}

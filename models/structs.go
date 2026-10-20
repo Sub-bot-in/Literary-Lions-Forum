@@ -95,3 +95,9 @@ type CommentReaction struct {
 	CommentID int
 	Value     int
 }
+
+type PostPageData struct {
+	IsLoggedIn bool
+	Username   string
+	Post       PostView
+}
