@@ -73,6 +73,20 @@
 </footer>
 {{end}}
 
+{{define "pagination"}}
+{{if or .HasPrevious .HasNext}}
+<nav class="post-actions" aria-label="Pages">
+    {{if .HasPrevious}}
+    <a class="button button-secondary" href="{{.PreviousURL}}">Previous</a>
+    {{end}}
+    <span>{{.Page}}</span>
+    {{if .HasNext}}
+    <a class="button button-secondary" href="{{.NextURL}}">Next</a>
+    {{end}}
+</nav>
+{{end}}
+{{end}}
+
 {{template "header" .}}
 
 <main class="main-container">
@@ -367,6 +381,7 @@
 
     </div>
 
+    {{template "pagination" .Pagination}}
 </section>
 
 </main>

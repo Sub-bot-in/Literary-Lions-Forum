@@ -7,6 +7,7 @@ type ForumPageData struct {
 	Username   string
 	Posts      []PostView
 	Categories []Category
+	Pagination PaginationData
 }
 
 type CategoryPageData struct {
@@ -14,6 +15,15 @@ type CategoryPageData struct {
 	Username   string
 	Category   Category
 	Posts      []PostView
+	Pagination PaginationData
+}
+
+type PaginationData struct {
+	Page        int
+	HasPrevious bool
+	HasNext     bool
+	PreviousURL string
+	NextURL     string
 }
 
 type User struct {

@@ -68,28 +68,51 @@ func (s *PostService) validateCategoryIDs(ids []int, ctx context.Context) ([]int
 	return result, nil
 }
 
-func (s *PostService) GetPostsByCategory(categoryID, page, size int, ctx context.Context) (m.Category, []m.PostView, error) {
-	if categoryID < 1 || page < 1 || size < 1 || size > 100 {
-		return m.Category{}, nil, m.ErrInvalidInput
+func (s *PostService) GetPostsByCategory(categoryID, page, size int, ctx context.Context) (m.Category, []m.PostView, bool, error) {
+	offset, err := paginationOffset(page, size)
+	if categoryID < 1 || err != nil {
+		return m.Category{}, nil, false, m.ErrInvalidInput
 	}
 	category, err := s.categoryRepo.FindByID(categoryID, ctx)
 	if err != nil {
-		return m.Category{}, nil, err
+		return m.Category{}, nil, false, err
 	}
-	posts, err := s.repo.GetPostsByCategory(categoryID, size, (page-1)*size, ctx)
+	posts, err := s.repo.GetPostsByCategory(categoryID, size+1, offset, ctx)
 	if err != nil {
-		return m.Category{}, nil, err
+		return m.Category{}, nil, false, err
 	}
-	return category, posts, nil
+
+	hasNext := len(posts) > size
+	if hasNext {
+		posts = posts[:size]
+	}
+	return category, posts, hasNext, nil
 }
 
-func (s *PostService) GetAllPosts(page, size int, ctx context.Context) ([]m.PostView, error) {
-	offset := (page - 1) * size
-
-	posts, err := s.repo.GetAllPosts(size, offset, ctx)
+func (s *PostService) GetAllPosts(page, size int, ctx context.Context) ([]m.PostView, bool, error) {
+	offset, err := paginationOffset(page, size)
 	if err != nil {
-		return nil, err
+		return nil, false, err
+	}
+	posts, err := s.repo.GetAllPosts(size+1, offset, ctx)
+	if err != nil {
+		return nil, false, err
 	}
 
-	return posts, nil
+	hasNext := len(posts) > size
+	if hasNext {
+		posts = posts[:size]
+	}
+	return posts, hasNext, nil
+}
+
+func paginationOffset(page, size int) (int, error) {
+	if page < 1 || size < 1 || size > 100 {
+		return 0, m.ErrInvalidInput
+	}
+	maxInt := int(^uint(0) >> 1)
+	if page-1 > maxInt/size {
+		return 0, m.ErrInvalidInput
+	}
+	return (page - 1) * size, nil
 }

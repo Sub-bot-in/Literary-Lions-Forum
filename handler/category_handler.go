@@ -26,7 +26,7 @@ func (h *CategoryHandler) GetByID(w http.ResponseWriter, r *http.Request) error 
 	if err != nil {
 		return m.ErrInvalidInput
 	}
-	category, posts, err := h.postService.GetPostsByCategory(categoryID, page, size, r.Context())
+	category, posts, hasNext, err := h.postService.GetPostsByCategory(categoryID, page, size, r.Context())
 	if err != nil {
 		return err
 	}
@@ -36,6 +36,7 @@ func (h *CategoryHandler) GetByID(w http.ResponseWriter, r *http.Request) error 
 		IsLoggedIn: loggedIn,
 		Category:   category,
 		Posts:      posts,
+		Pagination: helper.NewPaginationData("/categories/"+strconv.Itoa(categoryID), page, size, hasNext),
 	}
 	if loggedIn {
 		data.Username = user.Username
