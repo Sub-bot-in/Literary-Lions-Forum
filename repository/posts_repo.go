@@ -54,18 +54,31 @@ func (r postRepository) CreatePost(post m.Post, categoryIDs []int, ctx context.C
 }
 
 func (r postRepository) GetAllPosts(size, offset int, ctx context.Context) ([]m.PostView, error) {
+	return r.getPosts(size, offset, 0, ctx)
+}
+
+func (r postRepository) GetPostsByCategory(categoryID, size, offset int, ctx context.Context) ([]m.PostView, error) {
+	return r.getPosts(size, offset, categoryID, ctx)
+}
+
+func (r postRepository) getPosts(size, offset, categoryID int, ctx context.Context) ([]m.PostView, error) {
 	query := `
         SELECT posts.id, posts.title, posts.content,
                users.username, COUNT(comments.id)
         FROM posts
         JOIN users ON posts.user_id = users.id
         LEFT JOIN comments ON comments.post_id = posts.id
+        WHERE (? = 0 OR EXISTS (
+            SELECT 1 FROM post_categories
+            WHERE post_categories.post_id = posts.id
+              AND post_categories.category_id = ?
+        ))
         GROUP BY posts.id, posts.title, posts.content, users.username
         ORDER BY posts.created_at DESC
         LIMIT ? OFFSET ?
     `
 
-	rows, err := r.db.QueryContext(ctx, query, size, offset)
+	rows, err := r.db.QueryContext(ctx, query, categoryID, categoryID, size, offset)
 	if err != nil {
 		return nil, fmt.Errorf("%w: failed to get posts: %w", m.ErrInternalIssue, err)
 	}

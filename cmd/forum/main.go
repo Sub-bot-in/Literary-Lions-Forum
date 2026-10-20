@@ -58,7 +58,7 @@ func main() {
 		categoryService,
 		templates,
 	)
-	categoryHandler := h.NewCategoryHandler(categoryService)
+	categoryHandler := h.NewCategoryHandler(categoryService, postService, templates)
 
 	mux := http.NewServeMux()
 
@@ -77,7 +77,8 @@ func main() {
 	mux.Handle("GET /forum", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetAllPosts)))
 	mux.Handle("POST /posts", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.CreatePost)))
 	mux.HandleFunc("GET /categories", h.GlobalErrorHandler(categoryHandler.GetAll))
-	mux.HandleFunc("GET /categories/{categoryID}", h.GlobalErrorHandler(categoryHandler.GetByID))
+	mux.HandleFunc("GET /api/categories/{categoryID}", h.GlobalErrorHandler(categoryHandler.GetJSONByID))
+	mux.Handle("GET /categories/{categoryID}", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(categoryHandler.GetByID)))
 
 	srv := &http.Server{
 		Addr:         appPort,

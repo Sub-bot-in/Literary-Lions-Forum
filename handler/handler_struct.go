@@ -24,7 +24,9 @@ type PostHandler struct {
 }
 
 type CategoryHandler struct {
-	service *service.CategoryService
+	service     *service.CategoryService
+	postService *service.PostService
+	template    *template.Template
 }
 
 func NewPostHandler(postService *service.PostService, categoryService *service.CategoryService, tmpl *template.Template) *PostHandler {
@@ -35,6 +37,10 @@ func NewPostHandler(postService *service.PostService, categoryService *service.C
 	}
 }
 
-func NewCategoryHandler(categoryService *service.CategoryService) *CategoryHandler {
-	return &CategoryHandler{service: categoryService}
+func NewCategoryHandler(categoryService *service.CategoryService, postService *service.PostService, tmpl *template.Template) *CategoryHandler {
+	return &CategoryHandler{
+		service:     categoryService,
+		postService: postService,
+		template:    tmpl,
+	}
 }

@@ -68,6 +68,21 @@ func (s *PostService) validateCategoryIDs(ids []int, ctx context.Context) ([]int
 	return result, nil
 }
 
+func (s *PostService) GetPostsByCategory(categoryID, page, size int, ctx context.Context) (m.Category, []m.PostView, error) {
+	if categoryID < 1 || page < 1 || size < 1 || size > 100 {
+		return m.Category{}, nil, m.ErrInvalidInput
+	}
+	category, err := s.categoryRepo.FindByID(categoryID, ctx)
+	if err != nil {
+		return m.Category{}, nil, err
+	}
+	posts, err := s.repo.GetPostsByCategory(categoryID, size, (page-1)*size, ctx)
+	if err != nil {
+		return m.Category{}, nil, err
+	}
+	return category, posts, nil
+}
+
 func (s *PostService) GetAllPosts(page, size int, ctx context.Context) ([]m.PostView, error) {
 	offset := (page - 1) * size
 

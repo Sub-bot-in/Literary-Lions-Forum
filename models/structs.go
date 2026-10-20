@@ -9,6 +9,13 @@ type ForumPageData struct {
 	Categories []Category
 }
 
+type CategoryPageData struct {
+	IsLoggedIn bool
+	Username   string
+	Category   Category
+	Posts      []PostView
+}
+
 type User struct {
 	ID           int
 	Email        string

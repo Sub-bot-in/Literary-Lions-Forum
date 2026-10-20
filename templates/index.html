@@ -19,8 +19,8 @@
     </a>
 
     <nav class="main-navigation">
-        <a href="#categories">Categories</a>
-        <a href="#recent-posts">Recent Posts</a>
+        <a href="/forum#categories">Categories</a>
+        <a href="/forum#recent-posts">Recent Posts</a>
     </nav>
 
     <div class="authentication">
@@ -57,7 +57,23 @@
 
 </header>
 {{end}}
- {{template "header" .}}
+
+{{define "footer"}}
+<footer class="site-footer">
+    <div class="footer-container">
+        <div>
+            <strong>🦁 Literary Lions</strong>
+            <p>A forum for passionate readers.</p>
+        </div>
+        <div>
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+        </div>
+    </div>
+</footer>
+{{end}}
+
+{{template "header" .}}
 
 <main class="main-container">
 
@@ -355,26 +371,6 @@
 
 </main>
 
-<!-- ================= FOOTER ================= -->
-
-<footer class="site-footer">
-
-<div class="footer-container">
-
-    <div>
-        <strong>🦁 Literary Lions</strong>
-        <p>
-            A forum for passionate readers.
-        </p>
-    </div>
-
-    <div>
-        <a href="/login">Login</a>
-        <a href="/register">Register</a>
-    </div>
-
-</div>
-
-</footer>
+{{template "footer" .}}
 
 </body> </html>
