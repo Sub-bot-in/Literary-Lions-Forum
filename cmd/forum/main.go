@@ -34,13 +34,18 @@ func main() {
 		log.Fatal(err)
 	}
 
-	appPort := ":" + os.Getenv("PORT")
-	if appPort == ":" {
-		appPort = ":8080"
+	appPort := os.Getenv("PORT")
+	appUrl := os.Getenv("APP_URL")
+	if appPort == "" {
+		appPort = "8080"
 	}
+	if appUrl == "" {
+		appUrl = "0.0.0.0"
+	}
+	appAddr := appUrl + ":" + appPort
 
 	log.Println("Database connected successfully")
-	log.Printf("Server started %s", appPort)
+	log.Printf("Server started http://%s", appAddr)
 
 	userRepo := r.NewUserRepository(database)
 	sessionRepo := r.NewSessionRepository(database)
@@ -85,7 +90,7 @@ func main() {
 	mux.Handle("GET /posts/{id}", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetPost)))
 
 	srv := &http.Server{
-		Addr:         appPort,
+		Addr:         appAddr,
 		Handler:      mux,
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
