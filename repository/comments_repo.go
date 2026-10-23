@@ -1,0 +1,76 @@
+package repository
+
+import (
+	"context"
+	"fmt"
+	m "forum/models"
+)
+
+func (r commentsRepository) CreateComment(comment m.Comment, ctx context.Context) (m.Comment, error) {
+	query := `
+		INSERT INTO comments (user_id, post_id, content)
+		VALUES (?, ?, ?)
+		RETURNING id, user_id, post_id, content, created_at
+	`
+
+	var createdComment m.Comment
+
+	err := r.db.QueryRowContext(ctx, query, comment.UserID, comment.PostID, comment.Content).Scan(
+		&createdComment.ID,
+		&createdComment.UserID,
+		&createdComment.PostID,
+		&createdComment.Content,
+		&createdComment.CreatedAt,
+	)
+	if err != nil {
+		return m.Comment{}, fmt.Errorf("%w: something happened during query execution: %w", m.ErrInternalIssue, err)
+	}
+
+	return createdComment, nil
+}
+
+func (r commentsRepository) GetCommentsByPostID(postID int, ctx context.Context) ([]m.CommentView, error) {
+	query := `
+		SELECT comments.id, users.username, comments.content, comments.created_at,
+		    COUNT(CASE WHEN comment_reactions.value = 1 THEN 1 END),
+		    COUNT(CASE WHEN comment_reactions.value = -1 THEN 1 END)
+		FROM comments
+		JOIN users ON comments.user_id = users.id
+		LEFT JOIN comment_reactions ON comment_reactions.comment_id = comments.id
+		WHERE comments.post_id = ?
+		GROUP BY comments.id
+		ORDER BY comments.created_at ASC
+	`
+
+	rows, err := r.db.QueryContext(ctx, query, postID)
+	if err != nil {
+		return nil, fmt.Errorf("%w: failed to get comments: %w", m.ErrInternalIssue, err)
+	}
+	defer rows.Close()
+
+	var comments []m.CommentView
+
+	for rows.Next() {
+		var comment m.CommentView
+
+		err := rows.Scan(
+			&comment.CommentID,
+			&comment.Username,
+			&comment.Content,
+			&comment.CreatedAt,
+			&comment.Likes,
+			&comment.Dislikes,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("%w: failed to scan comment: %w", m.ErrInternalIssue, err)
+		}
+
+		comments = append(comments, comment)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("%w: failed to read comments: %w", m.ErrInternalIssue, err)
+	}
+
+	return comments, nil
+}
