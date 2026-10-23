@@ -51,16 +51,19 @@ func main() {
 	sessionRepo := r.NewSessionRepository(database)
 	postRepo := r.NewPostRepository(database)
 	categoryRepo := r.NewCategoryRepository(database)
+	commentsRepo := r.NewCommentsRepository(database)
 
 	userService := s.NewUserService(userRepo)
 	sessionService := s.NewSessionService(sessionRepo)
 	postService := s.NewPostService(postRepo, categoryRepo)
 	categoryService := s.NewCategoryService(categoryRepo)
+	commentService := s.NewCommentService(commentsRepo, postRepo)
 
 	userHandler := h.NewUserHandler(userService, sessionService)
 	postHandler := h.NewPostHandler(
 		postService,
 		categoryService,
+		commentService,
 		templates,
 	)
 	categoryHandler := h.NewCategoryHandler(categoryService, postService, templates)
