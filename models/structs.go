@@ -126,4 +126,5 @@ type PostPageData struct {
 	IsLoggedIn bool
 	Username   string
 	Post       PostView
+	Comments   []CommentView
 }
