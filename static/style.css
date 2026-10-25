@@ -372,6 +372,14 @@ a {
 
 }
 
+.post-preview {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+}
+
 .post-information {
     padding: 12px 22px;
 

@@ -16,24 +16,16 @@ func Lines(s string) []string {
 }
 
 // Preview makes the short text ("preview") for a post card on '/forum'.
-// It keeps the first lines with text, cuts long lines, and adds ellipsis.
 func Preview(s string, maxLines, maxRunes int) []string {
 	var lines []string
-	for _, line := range Lines(s) {
-		if line != "" {
-			lines = append(lines, line)
-		}
-	}
-	more := len(lines) > maxLines
-	if more {
+	lines = append(lines, Lines(s)...)
+
+	if len(lines) > maxLines {
 		lines = lines[:maxLines]
 	}
 	for i, line := range lines {
-		r := []rune(line)
-		if len(r) > maxRunes {
-			lines[i] = string(r[:maxRunes]) + "…"
-		} else if more && i == len(lines)-1 {
-			lines[i] += "…"
+		if r := []rune(line); len(r) > maxRunes {
+			lines[i] = string(r[:maxRunes])
 		}
 	}
 	return lines
