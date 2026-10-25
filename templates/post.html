@@ -9,88 +9,88 @@
 </head>
 
 <body>
-<header class="site-header">
-    <div class="header-container">
-        <a href="/forum" class="logo">🦁 Literary Lions</a>
-        <nav class="main-navigation">
-            <a href="/forum#categories">Categories</a>
-            <a href="/forum#recent-posts">Recent Posts</a>
-        </nav>
-    </div>
-</header>
+    <header class="site-header">
+        <div class="header-container">
+            <a href="/forum" class="logo">🦁 Literary Lions</a>
+            <nav class="main-navigation">
+                <a href="/forum#categories">Categories</a>
+                <a href="/forum#recent-posts">Recent Posts</a>
+            </nav>
+        </div>
+    </header>
 
 
-<main class="main-container">
-    <section class="forum-section">
+    <main class="main-container">
+        <section class="forum-section">
 
-        <p class="back-link">
-            <a href="/forum">← Back to forum</a>
-        </p>
+            <p class="back-link">
+                <a href="/forum">← Back to forum</a>
+            </p>
 
-        <article class="post">
+            <article class="post">
 
-            <div class="post-header">
-                <h1 class="post-title">{{.Post.Title}}</h1>
+                <div class="post-header">
+                    <h1 class="post-title">{{.Post.Title}}</h1>
 
-                <div class="post-category">
-                    {{range .Post.Categories}}
-                    <span>{{.Name}}</span>
+                    <div class="post-category">
+                        {{range .Post.Categories}}
+                        <span>{{.Name}}</span>
+                        {{end}}
+                    </div>
+                </div>
+
+                <div class="post-content">
+                    {{range lines .Post.Content}}{{if .}}<p>{{.}}</p>{{else}}<br>{{end}}{{end}}
+                </div>
+
+                <div class="post-information">
+                    <span>Posted by {{.Post.Username}}</span>
+                    <span>{{.Post.CommentsCount}} comments</span>
+                </div>
+
+                <section class="comments">
+                    <h2 class="comments-title">
+                        Comments ({{.Post.CommentsCount}})
+                    </h2>
+
+                    {{range .Comments}}
+                    <div class="comment">
+                        <div class="comment-header">
+                            <strong>{{.Username}}</strong>
+                            <time datetime="{{.CreatedAt.Local.Format "2006-01-02T15:04:05Z07:00"}}">
+                                {{.CreatedAt.Local.Format "January 2, 2006 at 15:04"}}
+                            </time>
+                        </div>
+                        <div class="comment-content">
+                            {{range lines .Content}}{{if .}}<p>{{.}}</p>{{else}}<br>{{end}}{{end}}
+                        </div>
+                        <div class="comment-header">
+                            <span>👍 {{.Likes}}</span>
+                            <span>👎 {{.Dislikes}}</span>
+                        </div>
+                    </div>
+                    {{else}}
+                    <p>No comments yet.</p>
                     {{end}}
-                </div>
-            </div>
 
-            <div class="post-content">
-                <p>{{.Post.Content}}</p>
-            </div>
+                    {{if .IsLoggedIn}}
+                    <form action="/posts/{{.Post.ID}}/comments" method="POST">
+                        <div class="form-group">
+                            <label for="content">Add a comment</label>
 
-            <div class="post-information">
-                <span>Posted by {{.Post.Username}}</span>
-                <span>{{.Post.CommentsCount}} comments</span>
-            </div>
+                            <textarea id="content" name="content" rows="4" maxlength="3000" required></textarea>
+                        </div>
 
-            <section class="comments">
-                <h2 class="comments-title">
-                    Comments ({{.Post.CommentsCount}})
-                </h2>
+                        <div class="form-actions">
+                            <button type="submit" class="button button-primary">Send</button>
+                        </div>
+                    </form>
+                    {{end}}
+                </section>
 
-                {{range .Comments}}
-                <div class="comment">
-                    <div class="comment-header">
-                        <strong>{{.Username}}</strong>
-                        <time datetime="{{.CreatedAt.Local.Format "2006-01-02T15:04:05Z07:00"}}">
-                            {{.CreatedAt.Local.Format "January 2, 2006 at 15:04"}}
-                        </time>
-                    </div>
-                    <div class="comment-content">
-                        <p>{{.Content}}</p>
-                    </div>
-                    <div class="comment-header">
-                        <span>👍 {{.Likes}}</span>
-                        <span>👎 {{.Dislikes}}</span>
-                    </div>
-                </div>
-                {{else}}
-                <p>No comments yet.</p>
-                {{end}}
-
-                {{if .IsLoggedIn}}
-                <form action="/posts/{{.Post.ID}}/comments" method="POST">
-                    <div class="form-group">
-                        <label for="content">Add a comment</label>
-
-                        <textarea id="content" name="content" rows="4" maxlength="3000" required></textarea>
-                    </div>
-
-                    <div class="form-actions">
-                        <button type="submit" class="button button-primary">Send</button>
-                    </div>
-                </form>
-                {{end}}
-            </section>
-
-        </article>
-    </section>
-</main>
+            </article>
+        </section>
+    </main>
 
 
 </body>

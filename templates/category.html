@@ -37,7 +37,7 @@
                     </div>
                 </div>
                 <div class="post-content">
-                    <p>{{.Content}}</p>
+                    {{range preview .Content 2 150}}<p>{{.}}</p>{{end}}
                 </div>
                 <div class="post-information">
                     <span>👤 {{.Username}}</span>

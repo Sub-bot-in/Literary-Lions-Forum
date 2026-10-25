@@ -12,6 +12,7 @@ import (
 
 	"forum/db"
 	h "forum/handler"
+	"forum/helper"
 	"forum/middleware"
 	r "forum/repository"
 	s "forum/service"
@@ -19,7 +20,11 @@ import (
 
 func main() {
 
-	templates, err := template.ParseGlob("templates/*.html")
+	funcs := template.FuncMap{
+		"lines":   helper.Lines,
+		"preview": helper.Preview,
+	}
+	templates, err := template.New("").Funcs(funcs).ParseGlob("templates/*.html")
 	if err != nil {
 		log.Fatal(err)
 	}
