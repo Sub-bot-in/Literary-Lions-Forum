@@ -9,15 +9,7 @@
 </head>
 
 <body>
-    <header class="site-header">
-        <div class="header-container">
-            <a href="/forum" class="logo">🦁 Literary Lions</a>
-            <nav class="main-navigation">
-                <a href="/forum#categories">Categories</a>
-                <a href="/forum#recent-posts">Recent Posts</a>
-            </nav>
-        </div>
-    </header>
+    {{template "header" .}}
 
 
     <main class="main-container">
@@ -92,7 +84,7 @@
         </section>
     </main>
 
-
+    {{template "footer" .}}
 </body>
 
 </html>
