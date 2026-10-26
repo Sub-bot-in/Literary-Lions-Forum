@@ -302,9 +302,7 @@
 
             <div class="post-content">
 
-                <p>
-                    {{.Content}}
-                </p>
+                {{range preview .Content 2 150}}<p>{{.}}</p>{{end}}
 
             </div>
 

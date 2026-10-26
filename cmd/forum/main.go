@@ -12,6 +12,7 @@ import (
 
 	"forum/db"
 	h "forum/handler"
+	"forum/helper"
 	"forum/middleware"
 	r "forum/repository"
 	s "forum/service"
@@ -19,7 +20,11 @@ import (
 
 func main() {
 
-	templates, err := template.ParseGlob("templates/*.html")
+	funcs := template.FuncMap{
+		"lines":   helper.Lines,
+		"preview": helper.Preview,
+	}
+	templates, err := template.New("").Funcs(funcs).ParseGlob("templates/*.html")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -34,28 +39,36 @@ func main() {
 		log.Fatal(err)
 	}
 
-	appPort := ":" + os.Getenv("PORT")
-	if appPort == ":" {
-		appPort = ":8080"
+	appPort := os.Getenv("PORT")
+	appUrl := os.Getenv("APP_URL")
+	if appPort == "" {
+		appPort = "8080"
 	}
+	if appUrl == "" {
+		appUrl = "0.0.0.0"
+	}
+	appAddr := appUrl + ":" + appPort
 
 	log.Println("Database connected successfully")
-	log.Printf("Server started %s", appPort)
+	log.Printf("Server started http://%s", appAddr)
 
 	userRepo := r.NewUserRepository(database)
 	sessionRepo := r.NewSessionRepository(database)
 	postRepo := r.NewPostRepository(database)
 	categoryRepo := r.NewCategoryRepository(database)
+	commentsRepo := r.NewCommentsRepository(database)
 
 	userService := s.NewUserService(userRepo)
 	sessionService := s.NewSessionService(sessionRepo)
 	postService := s.NewPostService(postRepo, categoryRepo)
 	categoryService := s.NewCategoryService(categoryRepo)
+	commentService := s.NewCommentService(commentsRepo, postRepo)
 
 	userHandler := h.NewUserHandler(userService, sessionService)
 	postHandler := h.NewPostHandler(
 		postService,
 		categoryService,
+		commentService,
 		templates,
 	)
 	categoryHandler := h.NewCategoryHandler(categoryService, postService, templates)
@@ -83,9 +96,10 @@ func main() {
 	mux.HandleFunc("GET /api/categories/{categoryID}", h.GlobalErrorHandler(categoryHandler.GetJSONByID))
 	mux.Handle("GET /categories/{categoryID}", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(categoryHandler.GetByID)))
 	mux.Handle("GET /posts/{id}", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetPost)))
+	mux.Handle("POST /posts/{id}/comments", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.CreateComment)))
 
 	srv := &http.Server{
-		Addr:         appPort,
+		Addr:         appAddr,
 		Handler:      mux,
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,

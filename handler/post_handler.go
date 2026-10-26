@@ -87,11 +87,17 @@ func (h *PostHandler) GetPost(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 
+	comments, err := h.commentService.GetCommentsByPostID(id, ctx)
+	if err != nil {
+		return err
+	}
+
 	user, loggedIn := ctx.Value(middleware.AuthUserKey).(m.AuthUser)
 
 	data := m.PostPageData{
 		IsLoggedIn: loggedIn,
 		Post:       post,
+		Comments:   comments,
 	}
 
 	if loggedIn {
@@ -99,4 +105,26 @@ func (h *PostHandler) GetPost(w http.ResponseWriter, r *http.Request) error {
 	}
 
 	return h.template.ExecuteTemplate(w, "post.html", data)
+}
+
+func (h *PostHandler) CreateComment(w http.ResponseWriter, r *http.Request) error {
+	ctx := r.Context()
+
+	postID, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil || postID <= 0 {
+		return m.ErrBadRequest
+	}
+
+	user, ok := ctx.Value(middleware.AuthUserKey).(m.AuthUser)
+	if !ok {
+		return m.ErrUnauthorized
+	}
+
+	_, err = h.commentService.CreateComment(user.ID, postID, r.FormValue("content"), ctx)
+	if err != nil {
+		return err
+	}
+
+	http.Redirect(w, r, "/posts/"+strconv.Itoa(postID), http.StatusSeeOther)
+	return nil
 }

@@ -90,6 +90,15 @@ type Comment struct {
 	Dislikes  int
 }
 
+type CommentView struct {
+	CommentID int
+	Username  string
+	Content   string
+	CreatedAt time.Time
+	Likes     int
+	Dislikes  int
+}
+
 type Category struct {
 	ID   int    `json:"id"`
 	Name string `json:"name"`
@@ -117,4 +126,5 @@ type PostPageData struct {
 	IsLoggedIn bool
 	Username   string
 	Post       PostView
+	Comments   []CommentView
 }

@@ -1,64 +1,98 @@
-
 <!doctype html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{.Post.Title}} | Literary Lions</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
+
 <body>
-<header class="site-header">
-    <div class="header-container">
-        <a href="/forum" class="logo">🦁 Literary Lions</a>
-        <nav class="main-navigation">
-            <a href="/forum#categories">Categories</a>
-            <a href="/forum#recent-posts">Recent Posts</a>
-        </nav>
-    </div>
-</header>
+    <header class="site-header">
+        <div class="header-container">
+            <a href="/forum" class="logo">🦁 Literary Lions</a>
+            <nav class="main-navigation">
+                <a href="/forum#categories">Categories</a>
+                <a href="/forum#recent-posts">Recent Posts</a>
+            </nav>
+        </div>
+    </header>
 
 
-<main class="main-container">
-    <section class="forum-section">
+    <main class="main-container">
+        <section class="forum-section">
 
-        <p class="back-link">
-            <a href="/forum">← Back to forum</a>
-        </p>
+            <p class="back-link">
+                <a href="/forum">← Back to forum</a>
+            </p>
 
-        <article class="post">
+            <article class="post">
 
-            <div class="post-header">
-                <h1 class="post-title">{{.Post.Title}}</h1>
+                <div class="post-header">
+                    <h1 class="post-title">{{.Post.Title}}</h1>
 
-                <div class="post-category">
-                    {{range .Post.Categories}}
+                    <div class="post-category">
+                        {{range .Post.Categories}}
                         <span>{{.Name}}</span>
-                    {{end}}
+                        {{end}}
+                    </div>
                 </div>
-            </div>
 
-            <div class="post-content">
-                <p>{{.Post.Content}}</p>
-            </div>
+                <div class="post-content">
+                    {{range lines .Post.Content}}{{if .}}<p>{{.}}</p>{{else}}<br>{{end}}{{end}}
+                </div>
 
-            <div class="post-information">
-                <span>Posted by {{.Post.Username}}</span>
-                <span>{{.Post.CommentsCount}} comments</span>
-            </div>
+                <div class="post-information">
+                    <span>Posted by {{.Post.Username}}</span>
+                    <span>{{.Post.CommentsCount}} comments</span>
+                </div>
 
-            <section class="comments">
-                <h2 class="comments-title">
-                    Comments ({{.Post.CommentsCount}})
-                </h2>
+                <section class="comments">
+                    <h2 class="comments-title">
+                        Comments ({{.Post.CommentsCount}})
+                    </h2>
 
-                <p>Comments will appear here.</p>
-            </section>
+                    {{range .Comments}}
+                    <div class="comment">
+                        <div class="comment-header">
+                            <strong>{{.Username}}</strong>
+                            <time datetime="{{.CreatedAt.Local.Format "2006-01-02T15:04:05Z07:00"}}">
+                                {{.CreatedAt.Local.Format "January 2, 2006 at 15:04"}}
+                            </time>
+                        </div>
+                        <div class="comment-content">
+                            {{range lines .Content}}{{if .}}<p>{{.}}</p>{{else}}<br>{{end}}{{end}}
+                        </div>
+                        <div class="comment-header">
+                            <span>👍 {{.Likes}}</span>
+                            <span>👎 {{.Dislikes}}</span>
+                        </div>
+                    </div>
+                    {{else}}
+                    <p>No comments yet.</p>
+                    {{end}}
 
-        </article>
-    </section>
-</main>
+                    {{if .IsLoggedIn}}
+                    <form action="/posts/{{.Post.ID}}/comments" method="POST">
+                        <div class="form-group">
+                            <label for="content">Add a comment</label>
+
+                            <textarea id="content" name="content" rows="4" maxlength="3000" required></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="button button-primary">Send</button>
+                        </div>
+                    </form>
+                    {{end}}
+                </section>
+
+            </article>
+        </section>
+    </main>
 
 
 </body>
+
 </html>

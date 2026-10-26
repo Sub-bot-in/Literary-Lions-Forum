@@ -128,3 +128,8 @@ go run ./cmd/forum
 ### How it works
 
 In a Makefile, if you run `make` without specifying a target, it executes the first target defined in the file. In our case, this is `all: migrate run`. When `make` runs the `all` target, it first executes `migrate`, then `run`, as shown in the example above. `.PHONY: all migrate run` tells `make` that the listed targets are commands, not files.
+
+## Environment variables
+
+- `PORT` sets custom port for the forum. If not specified, uses default value of 8080. Example: `PORT=8081 go run ./cmd/forum/main.go`.
+- `APP_URL` sets custom address for the forum. If not specified, uses default value of 0.0.0.0 (to listen all network addresses). Example: `APP_URL=1.2.3.4 go run ./cmd/forum/main.go`.

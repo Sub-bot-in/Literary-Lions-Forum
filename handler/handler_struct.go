@@ -20,6 +20,7 @@ func NewUserHandler(userService *service.UserService, sessionService *service.Se
 type PostHandler struct {
 	service         *service.PostService
 	categoryService *service.CategoryService
+	commentService  *service.CommentService
 	template        *template.Template
 }
 
@@ -29,10 +30,11 @@ type CategoryHandler struct {
 	template    *template.Template
 }
 
-func NewPostHandler(postService *service.PostService, categoryService *service.CategoryService, tmpl *template.Template) *PostHandler {
+func NewPostHandler(postService *service.PostService, categoryService *service.CategoryService, commentService *service.CommentService, tmpl *template.Template) *PostHandler {
 	return &PostHandler{
 		service:         postService,
 		categoryService: categoryService,
+		commentService:  commentService,
 		template:        tmpl,
 	}
 }
