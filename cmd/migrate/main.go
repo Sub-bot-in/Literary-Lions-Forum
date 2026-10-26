@@ -26,7 +26,12 @@ func run(args []string) (int, error) {
 		return GENERAL_ERROR, fmt.Errorf("usage: go run ./cmd/migrate up")
 	}
 
-	database, err := db.OpenDB("forum.db")
+	dbPath := os.Getenv("DB_PATH")
+	if dbPath == "" {
+		dbPath = "forum.db"
+	}
+
+	database, err := db.OpenDB(dbPath)
 	if err != nil {
 		return GENERAL_ERROR, fmt.Errorf("failed to open database: %w", err)
 	}

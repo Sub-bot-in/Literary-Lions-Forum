@@ -29,7 +29,12 @@ func main() {
 		log.Fatal(err)
 	}
 
-	database, err := db.OpenDB("forum.db")
+	dbPath := os.Getenv("DB_PATH")
+	if dbPath == "" {
+		dbPath = "forum.db"
+	}
+
+	database, err := db.OpenDB(dbPath)
 	if err != nil {
 		log.Fatal(err)
 	}
