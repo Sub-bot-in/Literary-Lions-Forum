@@ -62,12 +62,14 @@ func main() {
 	postRepo := r.NewPostRepository(database)
 	categoryRepo := r.NewCategoryRepository(database)
 	commentsRepo := r.NewCommentsRepository(database)
+	reactionsRepo := r.NewReactionsRepository(database)
 
 	userService := s.NewUserService(userRepo)
 	sessionService := s.NewSessionService(sessionRepo)
 	postService := s.NewPostService(postRepo, categoryRepo)
 	categoryService := s.NewCategoryService(categoryRepo)
 	commentService := s.NewCommentService(commentsRepo, postRepo)
+	reactionService := s.NewReactionService(reactionsRepo, postRepo, commentsRepo)
 
 	userHandler := h.NewUserHandler(userService, sessionService)
 	postHandler := h.NewPostHandler(
@@ -77,6 +79,7 @@ func main() {
 		templates,
 	)
 	categoryHandler := h.NewCategoryHandler(categoryService, postService, templates)
+	reactionHandler := h.NewReactionHandler(reactionService)
 
 	mux := http.NewServeMux()
 
@@ -102,6 +105,9 @@ func main() {
 	mux.Handle("GET /categories/{categoryID}", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(categoryHandler.GetByID)))
 	mux.Handle("GET /posts/{id}", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetPost)))
 	mux.Handle("POST /posts/{id}/comments", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.CreateComment)))
+	mux.Handle("POST /like", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Like)))
+	mux.Handle("POST /dislike", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Dislike)))
+	mux.Handle("POST /unreact", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Unreact)))
 
 	srv := &http.Server{
 		Addr:         appAddr,

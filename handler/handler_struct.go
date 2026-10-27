@@ -46,3 +46,11 @@ func NewCategoryHandler(categoryService *service.CategoryService, postService *s
 		template:    tmpl,
 	}
 }
+
+type ReactionHandler struct {
+	service *service.ReactionService
+}
+
+func NewReactionHandler(reactionService *service.ReactionService) *ReactionHandler {
+	return &ReactionHandler{service: reactionService}
+}
