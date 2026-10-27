@@ -21,4 +21,5 @@ var (
 	ErrUnauthorized       = errors.New("user is unauthorized")
 	ErrCategoryNotFound   = errors.New("category not found")
 	ErrPostNotFound       = errors.New("post not found")
+	ErrCommentNotFound    = errors.New("comment not found")
 )

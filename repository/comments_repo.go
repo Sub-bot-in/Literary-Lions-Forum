@@ -2,6 +2,8 @@ package repository
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	m "forum/models"
 )
@@ -73,4 +75,32 @@ func (r commentsRepository) GetCommentsByPostID(postID int, ctx context.Context)
 	}
 
 	return comments, nil
+}
+
+func (r commentsRepository) GetCommentByID(id int, ctx context.Context) (m.Comment, error) {
+	query := `
+		SELECT id, user_id, post_id, content, created_at
+		FROM comments
+		WHERE id = ?
+	`
+
+	var comment m.Comment
+
+	err := r.db.QueryRowContext(ctx, query, id).Scan(
+		&comment.ID,
+		&comment.UserID,
+		&comment.PostID,
+		&comment.Content,
+		&comment.CreatedAt,
+	)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return m.Comment{}, m.ErrCommentNotFound
+	}
+
+	if err != nil {
+		return m.Comment{}, fmt.Errorf("%w: failed to get comment: %w", m.ErrInternalIssue, err)
+	}
+
+	return comment, nil
 }

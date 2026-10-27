@@ -85,6 +85,7 @@ type CategoryRepository interface {
 type CommentsRepository interface {
 	CreateComment(m.Comment, context.Context) (m.Comment, error)
 	GetCommentsByPostID(int, context.Context) ([]m.CommentView, error)
+	GetCommentByID(int, context.Context) (m.Comment, error)
 	// UpdateComment(int, int, string, context.Context) error  //comment ID, user ID, new text, context
 	// DeleteComment(int, int, context.Context) error  //comment ID, user ID, context
 }
