@@ -26,6 +26,10 @@ type commentsRepository struct {
 	db *sql.DB
 }
 
+type reactionsRepository struct {
+	db *sql.DB
+}
+
 func NewUserRepository(db *sql.DB) UserRepository {
 	return userRepository{db: db}
 }
@@ -44,6 +48,10 @@ func NewCategoryRepository(db *sql.DB) CategoryRepository {
 
 func NewCommentsRepository(db *sql.DB) CommentsRepository {
 	return commentsRepository{db: db}
+}
+
+func NewReactionsRepository(db *sql.DB) ReactionsRepository {
+	return reactionsRepository{db: db}
 }
 
 type UserRepository interface {
@@ -79,4 +87,11 @@ type CommentsRepository interface {
 	GetCommentsByPostID(int, context.Context) ([]m.CommentView, error)
 	// UpdateComment(int, int, string, context.Context) error  //comment ID, user ID, new text, context
 	// DeleteComment(int, int, context.Context) error  //comment ID, user ID, context
+}
+
+type ReactionsRepository interface {
+	SetPostReaction(m.PostReaction, context.Context) error
+	DeletePostReaction(int, int, context.Context) error
+	SetCommentReaction(m.CommentReaction, context.Context) error
+	DeleteCommentReaction(int, int, context.Context) error
 }
