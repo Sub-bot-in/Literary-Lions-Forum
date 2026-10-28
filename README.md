@@ -129,7 +129,26 @@ go run ./cmd/forum
 
 In a Makefile, if you run `make` without specifying a target, it executes the first target defined in the file. In our case, this is `all: migrate run`. When `make` runs the `all` target, it first executes `migrate`, then `run`, as shown in the example above. `.PHONY: all migrate run` tells `make` that the listed targets are commands, not files.
 
+## Run with Docker
+
+Build the image, apply database migrations, and start the forum:
+
+```bash
+docker compose up --build
+```
+
+Open <http://localhost:8080>. Press `Ctrl+C` to stop the app, then run:
+
+```bash
+docker compose down
+```
+
+The SQLite database is stored in the `forum-data` Docker volume, so it remains after the container stops or is removed. To delete the database and all other data in that volume, run `docker compose down -v`.
+
+Docker uses a separate database from a local `forum.db` file. The first Docker start creates a fresh database and applies the migrations automatically.
+
 ## Environment variables
 
-- `PORT` sets custom port for the forum. If not specified, uses default value of 8080. Example: `PORT=8081 go run ./cmd/forum/main.go`.
-- `APP_URL` sets custom address for the forum. If not specified, uses default value of 0.0.0.0 (to listen all network addresses). Example: `APP_URL=1.2.3.4 go run ./cmd/forum/main.go`.
+- `PORT` sets the server port. If not specified, it defaults to `8080`.
+- `APP_URL` sets the address the server listens on. If not specified, it defaults to `0.0.0.0` (all network interfaces).
+- `DB_PATH` sets the SQLite database file path. If not specified, it defaults to `forum.db`. Docker sets it to `/data/forum.db`.
