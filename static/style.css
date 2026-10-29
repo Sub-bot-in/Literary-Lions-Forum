@@ -443,6 +443,67 @@ a {
     margin: 0;
 }
 
+.reaction-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.reaction-form {
+    margin: 0;
+}
+
+.reaction-button,
+.reaction-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: 18px;
+    background: transparent;
+    color: #5e5952;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: left;
+}
+
+.reaction-button {
+    appearance: none;
+    cursor: pointer;
+    transition: background-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+
+.reaction-button:hover {
+    background: #f0ece5;
+    transform: translateY(-1px);
+}
+
+.reaction-button:active {
+    background: #e8dfcb;
+    transform: translateY(0);
+}
+
+.reaction-button:focus-visible {
+    outline: 2px solid #c89b3c;
+    outline-offset: 2px;
+}
+
+.reaction-button.is-selected {
+    background: #eeeeee;
+    box-shadow: 0 0 10px 4px rgba(160, 160, 160, 0.24);
+}
+
+.reaction-button.is-selected:hover {
+    background: #e5e5e5;
+}
+
+.reaction-button.is-selected:active {
+    background: #dcdcdc;
+}
+
 /* ================= POST ACTIONS ================= */
 
 .post-actions {
