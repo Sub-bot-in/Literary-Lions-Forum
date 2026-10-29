@@ -78,6 +78,7 @@ type PostView struct {
 	Username      string
 	CommentsCount int
 	Categories    []Category
+	Reactions     ReactionControls
 }
 
 type Comment struct {
@@ -95,8 +96,21 @@ type CommentView struct {
 	Username  string
 	Content   string
 	CreatedAt time.Time
-	Likes     int
-	Dislikes  int
+	Reactions ReactionControls
+}
+
+type ReactionSummary struct {
+	Likes        int
+	Dislikes     int
+	UserReaction int
+}
+
+type ReactionControls struct {
+	Summary    ReactionSummary
+	IsLoggedIn bool
+	IsPost     bool
+	TargetID   int
+	ReturnTo   string
 }
 
 type Category struct {

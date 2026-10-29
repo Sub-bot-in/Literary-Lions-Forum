@@ -6,6 +6,27 @@ import (
 	m "forum/models"
 )
 
+func (r reactionsRepository) GetPostReactionSummary(postID, userID int, ctx context.Context) (m.ReactionSummary, error) {
+	query := `
+		SELECT COUNT(CASE WHEN value = 1 THEN 1 END),
+		       COUNT(CASE WHEN value = -1 THEN 1 END),
+		       COALESCE(MAX(CASE WHEN user_id = ? THEN value END), 0)
+		FROM post_reactions
+		WHERE post_id = ?
+	`
+
+	var summary m.ReactionSummary
+	if err := r.db.QueryRowContext(ctx, query, userID, postID).Scan(
+		&summary.Likes,
+		&summary.Dislikes,
+		&summary.UserReaction,
+	); err != nil {
+		return m.ReactionSummary{}, fmt.Errorf("%w: failed to get post reaction summary: %w", m.ErrInternalIssue, err)
+	}
+
+	return summary, nil
+}
+
 func (r reactionsRepository) SetPostReaction(reaction m.PostReaction, ctx context.Context) error {
 	query := `
 		INSERT INTO post_reactions (post_id, user_id, value)

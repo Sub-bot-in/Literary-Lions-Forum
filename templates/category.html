@@ -43,6 +43,7 @@
                     <span>👤 {{.Username}}</span>
                     <span>💬 {{.CommentsCount}} comments</span>
                 </div>
+                {{template "reaction-controls" .Reactions}}
                 <div class="post-actions">
                     <a href="/posts/{{.ID}}" class="button button-secondary">View Discussion</a>
                     {{if $.IsLoggedIn}}

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 )
 
 func (h *ReactionHandler) Like(w http.ResponseWriter, r *http.Request) error {
@@ -39,7 +40,7 @@ func (h *ReactionHandler) Unreact(w http.ResponseWriter, r *http.Request) error 
 		return err
 	}
 
-	redirectBack(w, r)
+	redirectBack(w, r, postID, commentID)
 	return nil
 }
 
@@ -65,7 +66,7 @@ func (h *ReactionHandler) react(w http.ResponseWriter, r *http.Request, value in
 		return err
 	}
 
-	redirectBack(w, r)
+	redirectBack(w, r, postID, commentID)
 	return nil
 }
 
@@ -101,13 +102,38 @@ func formID(r *http.Request, key string) (int, error) {
 	return id, nil
 }
 
-func redirectBack(w http.ResponseWriter, r *http.Request) {
-	target := "/forum"
-
-	referer, err := url.Parse(r.Referer())
-	if err == nil && referer.Host == r.Host {
-		target = referer.RequestURI()
+func redirectBack(w http.ResponseWriter, r *http.Request, postID, commentID int) {
+	target := r.FormValue("return_to")
+	if !isAllowedReturnTo(target) {
+		target = "/forum"
+		referer, err := url.Parse(r.Referer())
+		if err == nil && referer.Host == r.Host {
+			target = referer.RequestURI()
+		}
 	}
 
-	http.Redirect(w, r, target, http.StatusSeeOther)
+	anchor := "reaction-post-" + strconv.Itoa(postID)
+	if commentID > 0 {
+		anchor = "reaction-comment-" + strconv.Itoa(commentID)
+	}
+
+	http.Redirect(w, r, target+"#"+anchor, http.StatusSeeOther)
+}
+
+func isAllowedReturnTo(target string) bool {
+	parsed, err := url.ParseRequestURI(target)
+	if err != nil || parsed.IsAbs() || parsed.Host != "" || parsed.Fragment != "" {
+		return false
+	}
+
+	if parsed.Path == "/forum" {
+		return true
+	}
+
+	postIDText := strings.TrimPrefix(parsed.Path, "/posts/")
+	if postIDText == parsed.Path || strings.Contains(postIDText, "/") {
+		return false
+	}
+	postID, err := strconv.Atoi(postIDText)
+	return err == nil && postID > 0 && strconv.Itoa(postID) == postIDText
 }

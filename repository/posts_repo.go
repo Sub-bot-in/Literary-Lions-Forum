@@ -55,18 +55,21 @@ func (r postRepository) CreatePost(post m.Post, categoryIDs []int, ctx context.C
 	return createdPost, nil
 }
 
-func (r postRepository) GetAllPosts(size, offset int, ctx context.Context) ([]m.PostView, error) {
-	return r.getPosts(size, offset, 0, ctx)
+func (r postRepository) GetAllPosts(size, offset, userID int, ctx context.Context) ([]m.PostView, error) {
+	return r.getPosts(size, offset, 0, userID, ctx)
 }
 
-func (r postRepository) GetPostsByCategory(categoryID, size, offset int, ctx context.Context) ([]m.PostView, error) {
-	return r.getPosts(size, offset, categoryID, ctx)
+func (r postRepository) GetPostsByCategory(categoryID, size, offset, userID int, ctx context.Context) ([]m.PostView, error) {
+	return r.getPosts(size, offset, categoryID, userID, ctx)
 }
 
-func (r postRepository) getPosts(size, offset, categoryID int, ctx context.Context) ([]m.PostView, error) {
+func (r postRepository) getPosts(size, offset, categoryID, userID int, ctx context.Context) ([]m.PostView, error) {
 	query := `
         SELECT posts.id, posts.title, posts.content,
-               users.username, COUNT(comments.id)
+               users.username, COUNT(comments.id),
+               (SELECT COUNT(*) FROM post_reactions WHERE post_id = posts.id AND value = 1),
+               (SELECT COUNT(*) FROM post_reactions WHERE post_id = posts.id AND value = -1),
+               COALESCE((SELECT value FROM post_reactions WHERE post_id = posts.id AND user_id = ?), 0)
         FROM posts
         JOIN users ON posts.user_id = users.id
         LEFT JOIN comments ON comments.post_id = posts.id
@@ -80,7 +83,7 @@ func (r postRepository) getPosts(size, offset, categoryID int, ctx context.Conte
         LIMIT ? OFFSET ?
     `
 
-	rows, err := r.db.QueryContext(ctx, query, categoryID, categoryID, size, offset)
+	rows, err := r.db.QueryContext(ctx, query, userID, categoryID, categoryID, size, offset)
 	if err != nil {
 		return nil, fmt.Errorf("%w: failed to get posts: %w", m.ErrInternalIssue, err)
 	}
@@ -98,6 +101,9 @@ func (r postRepository) getPosts(size, offset, categoryID int, ctx context.Conte
 			&post.Content,
 			&post.Username,
 			&post.CommentsCount,
+			&post.Reactions.Summary.Likes,
+			&post.Reactions.Summary.Dislikes,
+			&post.Reactions.Summary.UserReaction,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("%w: failed to scan post: %w", m.ErrInternalIssue, err)

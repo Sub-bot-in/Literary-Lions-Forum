@@ -11,6 +11,10 @@ const (
 	Dislike = -1
 )
 
+func (s *ReactionService) GetPostReactionSummary(postID, userID int, ctx context.Context) (m.ReactionSummary, error) {
+	return s.repo.GetPostReactionSummary(postID, userID, ctx)
+}
+
 func (s *ReactionService) ReactToPost(userID, postID, value int, ctx context.Context) error {
 	if _, err := s.postRepo.GetPostByID(postID, ctx); err != nil {
 		return fmt.Errorf("%w: cannot react to post %d", err, postID)

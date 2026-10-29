@@ -76,6 +76,7 @@ func main() {
 		postService,
 		categoryService,
 		commentService,
+		reactionService,
 		templates,
 	)
 	categoryHandler := h.NewCategoryHandler(categoryService, postService, templates)

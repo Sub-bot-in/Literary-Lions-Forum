@@ -31,11 +31,12 @@ func (r commentsRepository) CreateComment(comment m.Comment, ctx context.Context
 	return createdComment, nil
 }
 
-func (r commentsRepository) GetCommentsByPostID(postID int, ctx context.Context) ([]m.CommentView, error) {
+func (r commentsRepository) GetCommentsByPostID(postID, userID int, ctx context.Context) ([]m.CommentView, error) {
 	query := `
 		SELECT comments.id, users.username, comments.content, comments.created_at,
 		    COUNT(CASE WHEN comment_reactions.value = 1 THEN 1 END),
-		    COUNT(CASE WHEN comment_reactions.value = -1 THEN 1 END)
+		    COUNT(CASE WHEN comment_reactions.value = -1 THEN 1 END),
+		    COALESCE(MAX(CASE WHEN comment_reactions.user_id = ? THEN comment_reactions.value END), 0)
 		FROM comments
 		JOIN users ON comments.user_id = users.id
 		LEFT JOIN comment_reactions ON comment_reactions.comment_id = comments.id
@@ -44,7 +45,7 @@ func (r commentsRepository) GetCommentsByPostID(postID int, ctx context.Context)
 		ORDER BY comments.created_at ASC
 	`
 
-	rows, err := r.db.QueryContext(ctx, query, postID)
+	rows, err := r.db.QueryContext(ctx, query, userID, postID)
 	if err != nil {
 		return nil, fmt.Errorf("%w: failed to get comments: %w", m.ErrInternalIssue, err)
 	}
@@ -60,13 +61,15 @@ func (r commentsRepository) GetCommentsByPostID(postID int, ctx context.Context)
 			&comment.Username,
 			&comment.Content,
 			&comment.CreatedAt,
-			&comment.Likes,
-			&comment.Dislikes,
+			&comment.Reactions.Summary.Likes,
+			&comment.Reactions.Summary.Dislikes,
+			&comment.Reactions.Summary.UserReaction,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("%w: failed to scan comment: %w", m.ErrInternalIssue, err)
 		}
 
+		comment.Reactions.TargetID = comment.CommentID
 		comments = append(comments, comment)
 	}
 

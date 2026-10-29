@@ -1,0 +1,25 @@
+{{define "reaction-controls"}}
+<div class="reaction-controls" id="{{if .IsPost}}reaction-post-{{.TargetID}}{{else}}reaction-comment-{{.TargetID}}{{end}}">
+    {{if .IsLoggedIn}}
+    <form action="{{if eq .Summary.UserReaction 1}}/unreact{{else}}/like{{end}}" method="POST" class="reaction-form">
+        <input type="hidden" name="{{if .IsPost}}post_id{{else}}comment_id{{end}}" value="{{.TargetID}}">
+        <input type="hidden" name="return_to" value="{{.ReturnTo}}">
+        <button type="submit" class="reaction-button{{if eq .Summary.UserReaction 1}} is-selected{{end}}" aria-label="Like" aria-pressed="{{if eq .Summary.UserReaction 1}}true{{else}}false{{end}}">
+            <span aria-hidden="true">👍</span>
+            <span>{{.Summary.Likes}}</span>
+        </button>
+    </form>
+    <form action="{{if eq .Summary.UserReaction -1}}/unreact{{else}}/dislike{{end}}" method="POST" class="reaction-form">
+        <input type="hidden" name="{{if .IsPost}}post_id{{else}}comment_id{{end}}" value="{{.TargetID}}">
+        <input type="hidden" name="return_to" value="{{.ReturnTo}}">
+        <button type="submit" class="reaction-button{{if eq .Summary.UserReaction -1}} is-selected{{end}}" aria-label="Dislike" aria-pressed="{{if eq .Summary.UserReaction -1}}true{{else}}false{{end}}">
+            <span aria-hidden="true">👎</span>
+            <span>{{.Summary.Dislikes}}</span>
+        </button>
+    </form>
+    {{else}}
+    <span class="reaction-count">👍 {{.Summary.Likes}}</span>
+    <span class="reaction-count">👎 {{.Summary.Dislikes}}</span>
+    {{end}}
+</div>
+{{end}}

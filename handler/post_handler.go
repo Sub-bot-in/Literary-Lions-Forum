@@ -48,17 +48,27 @@ func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error 
 		return m.ErrInvalidInput
 	}
 
-	posts, hasNext, err := h.service.GetAllPosts(page, size, ctx)
+	user, loggedIn := ctx.Value(middleware.AuthUserKey).(m.AuthUser)
+	userID := 0
+	if loggedIn {
+		userID = user.ID
+	}
+
+	posts, hasNext, err := h.service.GetAllPosts(page, size, userID, ctx)
 	if err != nil {
 		return err
+	}
+	for i := range posts {
+		posts[i].Reactions.IsLoggedIn = loggedIn
+		posts[i].Reactions.IsPost = true
+		posts[i].Reactions.TargetID = posts[i].ID
+		posts[i].Reactions.ReturnTo = r.URL.RequestURI()
 	}
 
 	categories, err := h.categoryService.GetAll(ctx)
 	if err != nil {
 		return err
 	}
-
-	user, loggedIn := ctx.Value(middleware.AuthUserKey).(m.AuthUser)
 
 	data := m.ForumPageData{
 		IsLoggedIn: loggedIn,
@@ -87,12 +97,32 @@ func (h *PostHandler) GetPost(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 
-	comments, err := h.commentService.GetCommentsByPostID(id, ctx)
+	user, loggedIn := ctx.Value(middleware.AuthUserKey).(m.AuthUser)
+	userID := 0
+	if loggedIn {
+		userID = user.ID
+	}
+
+	comments, err := h.commentService.GetCommentsByPostID(id, userID, ctx)
 	if err != nil {
 		return err
 	}
+	for i := range comments {
+		comments[i].Reactions.IsLoggedIn = loggedIn
+		comments[i].Reactions.ReturnTo = r.URL.RequestURI()
+	}
 
-	user, loggedIn := ctx.Value(middleware.AuthUserKey).(m.AuthUser)
+	postReactionSummary, err := h.reactionService.GetPostReactionSummary(id, userID, ctx)
+	if err != nil {
+		return err
+	}
+	post.Reactions = m.ReactionControls{
+		Summary:    postReactionSummary,
+		IsLoggedIn: loggedIn,
+		IsPost:     true,
+		TargetID:   id,
+		ReturnTo:   r.URL.RequestURI(),
+	}
 
 	data := m.PostPageData{
 		IsLoggedIn: loggedIn,

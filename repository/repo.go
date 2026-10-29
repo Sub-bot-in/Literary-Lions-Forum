@@ -69,8 +69,8 @@ type SessionRepository interface {
 
 type PostRepository interface {
 	CreatePost(m.Post, []int, context.Context) (m.Post, error)
-	GetAllPosts(int, int, context.Context) ([]m.PostView, error)
-	GetPostsByCategory(int, int, int, context.Context) ([]m.PostView, error)
+	GetAllPosts(int, int, int, context.Context) ([]m.PostView, error)
+	GetPostsByCategory(int, int, int, int, context.Context) ([]m.PostView, error)
 
 	GetCategoriesForPosts([]int, context.Context) (map[int][]m.Category, error)
 	GetPostByID(int, context.Context) (m.PostView, error)
@@ -84,13 +84,14 @@ type CategoryRepository interface {
 
 type CommentsRepository interface {
 	CreateComment(m.Comment, context.Context) (m.Comment, error)
-	GetCommentsByPostID(int, context.Context) ([]m.CommentView, error)
+	GetCommentsByPostID(int, int, context.Context) ([]m.CommentView, error)
 	GetCommentByID(int, context.Context) (m.Comment, error)
 	// UpdateComment(int, int, string, context.Context) error  //comment ID, user ID, new text, context
 	// DeleteComment(int, int, context.Context) error  //comment ID, user ID, context
 }
 
 type ReactionsRepository interface {
+	GetPostReactionSummary(int, int, context.Context) (m.ReactionSummary, error)
 	SetPostReaction(m.PostReaction, context.Context) error
 	DeletePostReaction(int, int, context.Context) error
 	SetCommentReaction(m.CommentReaction, context.Context) error

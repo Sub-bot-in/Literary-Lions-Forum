@@ -30,6 +30,6 @@ func (s *CommentService) CreateComment(userID, postID int, content string, ctx c
 	return s.repo.CreateComment(comment, ctx)
 }
 
-func (s *CommentService) GetCommentsByPostID(postID int, ctx context.Context) ([]m.CommentView, error) {
-	return s.repo.GetCommentsByPostID(postID, ctx)
+func (s *CommentService) GetCommentsByPostID(postID, userID int, ctx context.Context) ([]m.CommentView, error) {
+	return s.repo.GetCommentsByPostID(postID, userID, ctx)
 }
