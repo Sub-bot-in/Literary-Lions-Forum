@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{.Post.Title}} | Literary Lions</title>
     <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/reactions.js" defer></script>
 </head>
 
 <body>
@@ -39,6 +40,7 @@
                     <span>Posted by {{.Post.Username}}</span>
                     <span>{{.Post.CommentsCount}} comments</span>
                 </div>
+                {{template "reaction-controls" .Post.Reactions}}
 
                 <section class="comments">
                     <h2 class="comments-title">
@@ -56,10 +58,7 @@
                         <div class="comment-content">
                             {{range lines .Content}}{{if .}}<p>{{.}}</p>{{else}}<br>{{end}}{{end}}
                         </div>
-                        <div class="comment-header">
-                            <span>👍 {{.Likes}}</span>
-                            <span>👎 {{.Dislikes}}</span>
-                        </div>
+                        {{template "reaction-controls" .Reactions}}
                     </div>
                     {{else}}
                     <p>No comments yet.</p>

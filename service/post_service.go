@@ -68,7 +68,7 @@ func (s *PostService) validateCategoryIDs(ids []int, ctx context.Context) ([]int
 	return result, nil
 }
 
-func (s *PostService) GetPostsByCategory(categoryID, page, size int, ctx context.Context) (m.Category, []m.PostView, bool, error) {
+func (s *PostService) GetPostsByCategory(categoryID, page, size, userID int, ctx context.Context) (m.Category, []m.PostView, bool, error) {
 	offset, err := paginationOffset(page, size)
 	if categoryID < 1 || err != nil {
 		return m.Category{}, nil, false, m.ErrInvalidInput
@@ -77,7 +77,7 @@ func (s *PostService) GetPostsByCategory(categoryID, page, size int, ctx context
 	if err != nil {
 		return m.Category{}, nil, false, err
 	}
-	posts, err := s.repo.GetPostsByCategory(categoryID, size+1, offset, ctx)
+	posts, err := s.repo.GetPostsByCategory(categoryID, size+1, offset, userID, ctx)
 	if err != nil {
 		return m.Category{}, nil, false, err
 	}
@@ -89,12 +89,12 @@ func (s *PostService) GetPostsByCategory(categoryID, page, size int, ctx context
 	return category, posts, hasNext, nil
 }
 
-func (s *PostService) GetAllPosts(page, size int, ctx context.Context) ([]m.PostView, bool, error) {
+func (s *PostService) GetAllPosts(page, size, userID int, ctx context.Context) ([]m.PostView, bool, error) {
 	offset, err := paginationOffset(page, size)
 	if err != nil {
 		return nil, false, err
 	}
-	posts, err := s.repo.GetAllPosts(size+1, offset, ctx)
+	posts, err := s.repo.GetAllPosts(size+1, offset, userID, ctx)
 	if err != nil {
 		return nil, false, err
 	}

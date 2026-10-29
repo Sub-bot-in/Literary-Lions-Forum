@@ -26,12 +26,22 @@ func (h *CategoryHandler) GetByID(w http.ResponseWriter, r *http.Request) error 
 	if err != nil {
 		return m.ErrInvalidInput
 	}
-	category, posts, hasNext, err := h.postService.GetPostsByCategory(categoryID, page, size, r.Context())
+	user, loggedIn := r.Context().Value(middleware.AuthUserKey).(m.AuthUser)
+	userID := 0
+	if loggedIn {
+		userID = user.ID
+	}
+
+	category, posts, hasNext, err := h.postService.GetPostsByCategory(categoryID, page, size, userID, r.Context())
 	if err != nil {
 		return err
 	}
-
-	user, loggedIn := r.Context().Value(middleware.AuthUserKey).(m.AuthUser)
+	for i := range posts {
+		posts[i].Reactions.IsLoggedIn = loggedIn
+		posts[i].Reactions.IsPost = true
+		posts[i].Reactions.TargetID = posts[i].ID
+		posts[i].Reactions.ReturnTo = r.URL.RequestURI()
+	}
 	data := m.CategoryPageData{
 		IsLoggedIn: loggedIn,
 		Category:   category,

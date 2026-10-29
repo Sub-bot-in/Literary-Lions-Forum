@@ -26,6 +26,12 @@ type CommentService struct {
 	postRepo r.PostRepository
 }
 
+type ReactionService struct {
+	repo        r.ReactionsRepository
+	postRepo    r.PostRepository
+	commentRepo r.CommentsRepository
+}
+
 func NewUserService(repo r.UserRepository) *UserService {
 	return &UserService{
 		repo: repo,
@@ -48,4 +54,8 @@ func NewCategoryService(repo r.CategoryRepository) *CategoryService {
 
 func NewCommentService(repo r.CommentsRepository, postRepo r.PostRepository) *CommentService {
 	return &CommentService{repo: repo, postRepo: postRepo}
+}
+
+func NewReactionService(repo r.ReactionsRepository, postRepo r.PostRepository, commentRepo r.CommentsRepository) *ReactionService {
+	return &ReactionService{repo: repo, postRepo: postRepo, commentRepo: commentRepo}
 }
