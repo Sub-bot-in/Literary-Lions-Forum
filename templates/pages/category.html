@@ -1,17 +1,6 @@
-{{define "category"}}
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{.Category.Name}} | Literary Lions</title>
-    <link rel="stylesheet" href="/static/style.css">
-    <script src="/static/reactions.js" defer></script>
-</head>
-<body>
-{{template "header" .}}
+{{define "title"}}{{.Category.Name}} || Literary Lions{{end}}
 
-<main class="main-container">
+{{define "content"}}
     <section class="forum-header">
         <div>
             <h1>{{.Category.Name}}</h1>

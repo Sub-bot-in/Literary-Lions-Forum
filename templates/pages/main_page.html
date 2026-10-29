@@ -1,0 +1,221 @@
+{{define "content"}}
+<section class="forum-header">
+
+        <h1>Literary Lions Forum</h1>
+
+        <p>
+            Discuss books, share interpretations, discover new authors
+            and exchange recommendations with fellow readers.
+        </p>
+
+    <div class="forum-actions">
+
+        {{if .IsLoggedIn}}
+
+        <details class="create-post">
+
+            <summary class="create-post-toggle">
+                + New Post
+            </summary>
+
+            <form action="/posts" method="POST" class="create-post-form">
+
+                <div class="form-group">
+                    <label for="title">Title</label>
+
+                    <input type="text" id="title" name="title" placeholder="What would you like to discuss?" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="content">Post</label>
+
+                    <textarea id="content" name="content" placeholder="Share your thoughts with the Literary Lions..."
+                        rows="6" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Categories</label>
+
+                    {{range .Categories}}
+                    <label>
+                        <input type="checkbox" name="category_id" value="{{.ID}}">
+                        {{.Name}}
+                    </label>
+                    {{end}}
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="button button-primary">
+                        Send
+                    </button>
+                </div>
+
+            </form>
+
+        </details>
+
+        {{else}}
+
+        <a href="/login" class="button button-primary">
+            Login to Post
+        </a>
+
+        {{end}}
+
+    </div>
+
+</section>
+
+
+<!-- ================= CATEGORIES ================= -->
+<section id="categories" class="forum-section">
+
+    <div class="section-title">
+
+        <div>
+            <h2>Categories</h2>
+            <p>Choose a topic to explore.</p>
+        </div>
+
+    </div>
+
+
+    <div class="categories-list">
+
+        {{range .Categories}}
+
+        <a href="/categories/{{.ID}}" class="category">
+
+            <div class="category-icon">
+                {{template "categories_with_icons" .}}
+            </div>
+
+            <div class="category-information">
+
+                <h3>{{.Name}}</h3>
+
+            </div>
+
+            <div class="category-statistics">
+                <span>posts</span>
+
+            </div>
+
+        </a>
+
+        {{end}}
+
+    </div>
+
+</section>
+
+
+<!-- ================= RECENT POSTS ================= -->
+<section id="recent-posts" class="forum-section">
+
+    <div class="section-title">
+
+        <div>
+
+            <h2>Recent Discussions</h2>
+            <p>The latest conversations from the Literary Lions.</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="posts-list">
+
+        {{range .Posts}}
+
+        <article class="post">
+
+            <!-- POST HEADER -->
+
+            <div class="post-header">
+
+                    <a href="/posts/{{.ID}}" class="post-title">{{.Title}}</a>
+
+                    <div class="post-category">
+                        {{range .Categories}}
+                        <a href="/categories/{{.ID}}">
+                            {{template "categories_with_icons" .}}
+                        </a>
+                        {{end}}
+                    </div>
+
+            </div>
+
+
+            <!-- POST CONTENT -->
+
+            <div class="post-content">
+
+                {{range preview .Content 2 150}}<p>{{.}}</p>{{end}}
+
+            </div>
+
+
+            <!-- POST INFORMATION -->
+
+            <div class="post-information">
+
+                <span>👤 {{.Username}}</span>
+
+                <span>💬 {{.CommentsCount}} comments</span>
+
+            </div>
+
+            {{template "reaction-controls" .Reactions}}
+
+            <!-- ================= POST ACTIONS ================= -->
+
+            <div class="post-actions">
+
+                <a href="/posts/{{.ID}}" class="button button-secondary">
+                    View Discussion
+                </a>
+
+                {{if $.IsLoggedIn}}
+
+                <a href="/posts/{{.ID}}#comment" class="button button-secondary">
+                    Add Comment
+                </a>
+
+                {{end}}
+
+            </div>
+
+        </article>
+
+        {{else}}
+
+        <div class="empty-state">
+
+            <h3>No discussions yet</h3>
+
+            <p>Be the first Literary Lion to start a discussion!</p>
+
+            {{if .IsLoggedIn}}
+
+            <p>Use the “+ New Post” button above to start the first discussion.</p>
+
+            {{else}}
+
+            <a href="/register" class="button button-primary">
+                Register
+            </a>
+
+            {{end}}
+
+        </div>
+
+        {{end}}
+
+    </div>
+
+    {{template "pagination" .Pagination}}
+
+</section>
+{{end}}
