@@ -9,3 +9,7 @@ migrate:
 
 run:
 	go run ./cmd/forum
+
+vet:
+	go vet ./...
+	golangci-lint-v2 run
