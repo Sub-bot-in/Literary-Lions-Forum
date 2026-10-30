@@ -140,7 +140,7 @@
                     <div class="post-category">
                         {{range .Categories}}
                         <a href="/categories/{{.ID}}">
-                            {{template "categories_with_icons" .}}
+                            {{template "categories_with_icons" .}}{{.Name}}
                         </a>
                         {{end}}
                     </div>
