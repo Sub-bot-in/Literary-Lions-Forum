@@ -16,6 +16,7 @@ import (
 	"forum/middleware"
 	r "forum/repository"
 	s "forum/service"
+	view "forum/templates"
 )
 
 func main() {
@@ -32,6 +33,11 @@ func main() {
 		log.Fatal(err)
 	}
 	templates, err = templates.ParseGlob("templates/partials/*.html")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	renderer, err := view.New("templates")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -89,6 +95,7 @@ func main() {
 		commentService,
 		reactionService,
 		templates,
+		renderer,
 	)
 	categoryHandler := h.NewCategoryHandler(categoryService, postService, templates)
 	reactionHandler := h.NewReactionHandler(reactionService)

@@ -81,7 +81,13 @@ func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error 
 		data.Username = user.Username
 	}
 
-	return h.template.ExecuteTemplate(w, "index.html", data)
+	body, err := h.renderer.Render("main_page", data)
+	if err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_, err = w.Write(body)
+	return err
 }
 
 func (h *PostHandler) GetPost(w http.ResponseWriter, r *http.Request) error {

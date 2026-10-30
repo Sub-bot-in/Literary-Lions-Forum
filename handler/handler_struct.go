@@ -2,6 +2,7 @@ package handler
 
 import (
 	"forum/service"
+	"forum/templates"
 	"html/template"
 )
 
@@ -23,6 +24,7 @@ type PostHandler struct {
 	commentService  *service.CommentService
 	reactionService *service.ReactionService
 	template        *template.Template
+	renderer        *templates.Renderer
 }
 
 type CategoryHandler struct {
@@ -31,13 +33,14 @@ type CategoryHandler struct {
 	template    *template.Template
 }
 
-func NewPostHandler(postService *service.PostService, categoryService *service.CategoryService, commentService *service.CommentService, reactionService *service.ReactionService, tmpl *template.Template) *PostHandler {
+func NewPostHandler(postService *service.PostService, categoryService *service.CategoryService, commentService *service.CommentService, reactionService *service.ReactionService, tmpl *template.Template, renderer *templates.Renderer) *PostHandler {
 	return &PostHandler{
 		service:         postService,
 		categoryService: categoryService,
 		commentService:  commentService,
 		reactionService: reactionService,
 		template:        tmpl,
+		renderer:        renderer,
 	}
 }
 
