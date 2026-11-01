@@ -130,10 +130,13 @@ func isAllowedReturnTo(target string) bool {
 		return true
 	}
 
-	postIDText := strings.TrimPrefix(parsed.Path, "/posts/")
-	if postIDText == parsed.Path || strings.Contains(postIDText, "/") {
+	targetIDText := strings.TrimPrefix(parsed.Path, "/posts/")
+	if targetIDText == parsed.Path {
+		targetIDText = strings.TrimPrefix(parsed.Path, "/categories/")
+	}
+	if targetIDText == parsed.Path || strings.Contains(targetIDText, "/") {
 		return false
 	}
-	postID, err := strconv.Atoi(postIDText)
-	return err == nil && postID > 0 && strconv.Itoa(postID) == postIDText
+	targetID, err := strconv.Atoi(targetIDText)
+	return err == nil && targetID > 0 && strconv.Itoa(targetID) == targetIDText
 }
