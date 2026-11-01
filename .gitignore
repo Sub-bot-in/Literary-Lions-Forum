@@ -23,3 +23,4 @@ out
 # our custom stuff to ignore
 *.db
 .DS_Store
+*.kate-swp
