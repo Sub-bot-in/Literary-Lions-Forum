@@ -19,7 +19,7 @@ import (
 )
 
 func main() {
-
+	// configure templates
 	funcs := template.FuncMap{
 		"lines":   helper.Lines,
 		"preview": helper.Preview,
@@ -36,6 +36,7 @@ func main() {
 		log.Fatal(err)
 	}
 
+	// configure database
 	dbPath := os.Getenv("DB_PATH")
 	if dbPath == "" {
 		dbPath = "forum.db"
@@ -51,6 +52,7 @@ func main() {
 		log.Fatal(err)
 	}
 
+	// configure server address
 	appPort := os.Getenv("PORT")
 	appUrl := os.Getenv("APP_URL")
 	if appPort == "" {
@@ -64,6 +66,7 @@ func main() {
 	log.Println("Database connected successfully")
 	log.Printf("Server started http://%s", appAddr)
 
+	// configure repositories and services
 	userRepo := r.NewUserRepository(database)
 	sessionRepo := r.NewSessionRepository(database)
 	postRepo := r.NewPostRepository(database)
@@ -78,6 +81,7 @@ func main() {
 	commentService := s.NewCommentService(commentsRepo, postRepo)
 	reactionService := s.NewReactionService(reactionsRepo, postRepo, commentsRepo)
 
+	//  handlers
 	userHandler := h.NewUserHandler(userService, sessionService)
 	postHandler := h.NewPostHandler(
 		postService,
@@ -89,11 +93,11 @@ func main() {
 	categoryHandler := h.NewCategoryHandler(categoryService, postService, templates)
 	reactionHandler := h.NewReactionHandler(reactionService)
 
+	// routes and middleware
 	mux := http.NewServeMux()
 
 	staticHandler := http.FileServer(http.Dir("./static"))
 
-	// 3. Register the handler to your custom mux, stripping the path prefix
 	mux.Handle("/static/", http.StripPrefix("/static/", staticHandler))
 
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
@@ -117,6 +121,7 @@ func main() {
 	mux.Handle("POST /dislike", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Dislike)))
 	mux.Handle("POST /unreact", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Unreact)))
 
+	// configure server
 	srv := &http.Server{
 		Addr:         appAddr,
 		Handler:      mux,
@@ -124,6 +129,8 @@ func main() {
 		WriteTimeout: 10 * time.Second,
 		IdleTimeout:  60 * time.Second,
 	}
+
+	// graceful shutdown & start the server
 	rootCtx, stop := signal.NotifyContext(
 		context.Background(),
 		syscall.SIGINT,
