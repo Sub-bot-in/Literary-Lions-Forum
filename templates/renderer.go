@@ -19,20 +19,26 @@ func New(dir string) (*Renderer, error) {
 		"preview": helper.Preview,
 	}
 
-	main_page, err := template.New("base.html").Funcs(funcs).ParseFiles(
-		filepath.Join(dir, "layout", "base.html"),
-		filepath.Join(dir, "pages", "main_page.html"),
-		filepath.Join(dir, "partials", "category_icons.html"),
-		filepath.Join(dir, "partials", "pagination.html"),
-		filepath.Join(dir, "reaction_controls.html"),
-	)
-	if err != nil {
-		return nil, fmt.Errorf("load main_page template: %w", err)
+	pageFiles := map[string][]string{
+		"main_page": {"pages/main_page.html", "partials/category_icons.html", "partials/pagination.html", "reaction_controls.html"},
+		"category":  {"pages/category.html", "partials/pagination.html", "reaction_controls.html"},
+		"post":      {"post.html", "reaction_controls.html"},
 	}
 
-	return &Renderer{pages: map[string]*template.Template{
-		"main_page": main_page,
-	}}, nil
+	pages := make(map[string]*template.Template, len(pageFiles))
+	for name, files := range pageFiles {
+		paths := []string{filepath.Join(dir, "layout", "base.html")}
+		for _, file := range files {
+			paths = append(paths, filepath.Join(dir, file))
+		}
+		page, err := template.New("base.html").Funcs(funcs).ParseFiles(paths...)
+		if err != nil {
+			return nil, fmt.Errorf("load %s template: %w", name, err)
+		}
+		pages[name] = page
+	}
+
+	return &Renderer{pages: pages}, nil
 }
 
 func (r *Renderer) Render(page string, data any) ([]byte, error) {

@@ -51,7 +51,7 @@ func (h *CategoryHandler) GetByID(w http.ResponseWriter, r *http.Request) error 
 	if loggedIn {
 		data.Username = user.Username
 	}
-	return h.template.ExecuteTemplate(w, "category", data)
+	return renderPage(w, h.renderer, "category", data)
 }
 
 func (h *CategoryHandler) GetJSONByID(w http.ResponseWriter, r *http.Request) error {

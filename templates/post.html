@@ -1,19 +1,6 @@
-<!doctype html>
-<html lang="en">
+{{define "title"}}{{.Post.Title}} | Literary Lions{{end}}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{.Post.Title}} | Literary Lions</title>
-    <link rel="stylesheet" href="/static/style.css">
-    <script src="/static/reactions.js" defer></script>
-</head>
-
-<body>
-    {{template "header" .}}
-
-
-    <main class="main-container">
+{{define "content"}}
         <section class="forum-section">
 
             <p class="back-link">
@@ -81,9 +68,4 @@
 
             </article>
         </section>
-    </main>
-
-    {{template "footer" .}}
-</body>
-
-</html>
+{{end}}

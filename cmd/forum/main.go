@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"html/template"
 	"log"
 	"net/http"
 	"os"
@@ -12,7 +11,6 @@ import (
 
 	"forum/db"
 	h "forum/handler"
-	"forum/helper"
 	"forum/middleware"
 	r "forum/repository"
 	s "forum/service"
@@ -20,23 +18,6 @@ import (
 )
 
 func main() {
-	// configure templates
-	funcs := template.FuncMap{
-		"lines":   helper.Lines,
-		"preview": helper.Preview,
-	}
-	templates := template.New("").Funcs(funcs)
-	var err error
-
-	templates, err = templates.ParseGlob("templates/*.html")
-	if err != nil {
-		log.Fatal(err)
-	}
-	templates, err = templates.ParseGlob("templates/partials/*.html")
-	if err != nil {
-		log.Fatal(err)
-	}
-
 	renderer, err := view.New("templates")
 	if err != nil {
 		log.Fatal(err)
@@ -94,10 +75,9 @@ func main() {
 		categoryService,
 		commentService,
 		reactionService,
-		templates,
 		renderer,
 	)
-	categoryHandler := h.NewCategoryHandler(categoryService, postService, templates)
+	categoryHandler := h.NewCategoryHandler(categoryService, postService, renderer)
 	reactionHandler := h.NewReactionHandler(reactionService)
 
 	// routes and middleware
