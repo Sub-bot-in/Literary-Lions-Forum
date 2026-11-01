@@ -31,6 +31,14 @@ type CategoryHandler struct {
 	renderer    *templates.Renderer
 }
 
+type PageHandler struct {
+	renderer *templates.Renderer
+}
+
+func NewPageHandler(renderer *templates.Renderer) *PageHandler {
+	return &PageHandler{renderer: renderer}
+}
+
 func NewPostHandler(postService *service.PostService, categoryService *service.CategoryService, commentService *service.CommentService, reactionService *service.ReactionService, renderer *templates.Renderer) *PostHandler {
 	return &PostHandler{
 		service:         postService,

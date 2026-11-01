@@ -1,22 +1,6 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Log in | Literary Lions</title>
-    <link rel="stylesheet" href="/static/style.css">
-</head>
-<body>
-<header class="site-header">
-    <div class="header-container">
-        <a href="/forum" class="logo">🦁 Literary Lions</a>
-        <nav class="main-navigation">
-            <a href="/forum#categories">Categories</a>
-            <a href="/forum#recent-posts">Recent Posts</a>
-        </nav>
-    </div>
-</header>
-<main class="main-container">
+{{define "title"}}Log in | Literary Lions{{end}}
+
+{{define "content"}}
     <div class="auth-page">
         <section class="auth-card">
             <h1>Log in</h1>
@@ -36,7 +20,6 @@
             <p>Don't have an account? <a href="/register">Register</a></p>
         </section>
     </div>
-</main>
 <script>
     document.getElementById("loginForm").addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -55,5 +38,4 @@
         }
     });
 </script>
-</body>
-</html>
+{{end}}

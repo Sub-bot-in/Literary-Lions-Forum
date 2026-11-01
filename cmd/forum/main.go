@@ -78,6 +78,7 @@ func main() {
 		renderer,
 	)
 	categoryHandler := h.NewCategoryHandler(categoryService, postService, renderer)
+	pageHandler := h.NewPageHandler(renderer)
 	reactionHandler := h.NewReactionHandler(reactionService)
 
 	// routes and middleware
@@ -90,13 +91,13 @@ func main() {
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/forum", http.StatusSeeOther)
 	})
-	mux.HandleFunc("GET /login", h.LoginPage)
-	mux.HandleFunc("GET /register", h.RegisterPage)
+	mux.Handle("GET /login", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(pageHandler.LoginPage)))
+	mux.Handle("GET /register", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(pageHandler.RegisterPage)))
 	mux.Handle("POST /logout", h.GlobalErrorHandler(userHandler.Logout))
 	mux.HandleFunc("POST /forum/account", h.GlobalErrorHandler(userHandler.CreateAccount))
 	mux.HandleFunc("POST /forum/login", h.GlobalErrorHandler(userHandler.Login))
 	mux.HandleFunc("GET /health", h.HealthCheck)
-	mux.HandleFunc("GET /error", h.ErrorHandler)
+	mux.Handle("GET /error", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(pageHandler.ErrorPage)))
 	mux.Handle("GET /forum", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetAllPosts)))
 	mux.Handle("POST /posts", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.CreatePost)))
 	mux.HandleFunc("GET /categories", h.GlobalErrorHandler(categoryHandler.GetAll))

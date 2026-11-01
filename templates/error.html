@@ -1,28 +1,9 @@
-{{define "error"}}
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{.Code}} - Literary Lions</title>
-    <link rel="stylesheet" href="/static/style.css" />
-  </head>
-  <header class="site-header">
-    <div class="header-container">
-      <a href="/forum" class="logo"> 🦁 Literary Lions </a>
+{{define "title"}}{{.Code}} - Literary Lions{{end}}
 
-      <nav class="main-navigation">
-        <a href="#categories">Categories</a>
-        <a href="#recent-posts">Recent Posts</a>
-      </nav>
-    </div>
-  </header>
-  <body>
-    <main class="error-page">
-      <h1>{{.Code}}</h1>
-      <h2>{{.Title}}</h2>
-      <p>{{.Message}}</p>
-    </main>
-  </body>
-</html>
+{{define "content"}}
+<div class="error-page">
+  <h1>{{.Code}}</h1>
+  <h2>{{.Title}}</h2>
+  <p>{{.Message}}</p>
+</div>
 {{end}}
