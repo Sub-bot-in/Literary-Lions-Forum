@@ -81,13 +81,7 @@ func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error 
 		data.Username = user.Username
 	}
 
-	body, err := h.renderer.Render("main_page", data)
-	if err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_, err = w.Write(body)
-	return err
+	return renderPage(w, h.renderer, "main_page", data)
 }
 
 func (h *PostHandler) GetPost(w http.ResponseWriter, r *http.Request) error {

@@ -3,6 +3,7 @@ package handler
 import (
 	"fmt"
 	"forum/models"
+	"forum/templates"
 	"html/template"
 	"net/http"
 	"time"
@@ -261,4 +262,14 @@ func renderAuthPage(w http.ResponseWriter, path string) {
 	if err := tmpl.Execute(w, nil); err != nil {
 		fmt.Printf("render page: %v\\n", err)
 	}
+}
+
+func renderPage(w http.ResponseWriter, renderer *templates.Renderer, page string, data any) error {
+	body, err := renderer.Render(page, data)
+	if err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_, err = w.Write(body)
+	return err
 }
