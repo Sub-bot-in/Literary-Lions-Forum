@@ -24,7 +24,14 @@ func main() {
 		"lines":   helper.Lines,
 		"preview": helper.Preview,
 	}
-	templates, err := template.New("").Funcs(funcs).ParseGlob("templates/*.html")
+	templates := template.New("").Funcs(funcs)
+	var err error
+
+	templates, err = templates.ParseGlob("templates/*.html")
+	if err != nil {
+		log.Fatal(err)
+	}
+	templates, err = templates.ParseGlob("templates/partials/*.html")
 	if err != nil {
 		log.Fatal(err)
 	}
