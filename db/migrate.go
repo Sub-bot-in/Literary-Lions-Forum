@@ -164,7 +164,7 @@ func isValidMigrationName(name string) bool {
 		switch {
 		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z':
 			letters++
-		case !(r >= '0' && r <= '9' || r == '_'):
+		case (r < '0' || r > '9') && r != '_':
 			return false
 		}
 	}

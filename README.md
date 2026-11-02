@@ -111,6 +111,26 @@ The migrator app (./cmd/migrate/main.go) reads every file in db/migrations/ and 
 
 Example: `004_add_user_avatar.sql` is version 4 with the description `add_user_avatar`.
 
+### Demo data
+
+To seed an empty database with demo users / posts / comments / reactions data, apply the migrations first, then run the seed command:
+
+```bash
+make migrate
+make seed
+```
+
+which are the same as this:
+
+```bash
+go run ./cmd/migrate up
+go run ./cmd/migrate seed
+```
+
+The seed command refuses to run if the database already has users. Demo data is not a migration, so it never reaches production databases.
+
+All demo users (for example `alice@example.com`) log in with the password `password`.
+
 ## Makefile
 
 In our project, `make` simplifies applying migrations and starting the forum app via the Makefile. For example:
@@ -127,7 +147,7 @@ go run ./cmd/forum
 
 ### How it works
 
-In a Makefile, if you run `make` without specifying a target, it executes the first target defined in the file. In our case, this is `all: migrate run`. When `make` runs the `all` target, it first executes `migrate`, then `run`, as shown in the example above. `.PHONY: all migrate run` tells `make` that the listed targets are commands, not files.
+In a Makefile, if you run `make` without specifying a target, it executes the first target defined in the file. In our case, this is `all: migrate run`. When `make` runs the `all` target, it first executes `migrate`, then `run`, as shown in the example above. Run `make seed` to add demo data to an empty database. `.PHONY: all migrate seed run vet` tells `make` that the listed targets are commands, not files.
 
 ## Run with Docker
 

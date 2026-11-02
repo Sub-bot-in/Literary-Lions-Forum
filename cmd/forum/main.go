@@ -2,8 +2,8 @@ package main
 
 import (
 	"context"
-	"html/template"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -12,23 +12,19 @@ import (
 
 	"forum/db"
 	h "forum/handler"
-	"forum/helper"
 	"forum/middleware"
 	r "forum/repository"
 	s "forum/service"
+	view "forum/templates"
 )
 
 func main() {
-
-	funcs := template.FuncMap{
-		"lines":   helper.Lines,
-		"preview": helper.Preview,
-	}
-	templates, err := template.New("").Funcs(funcs).ParseGlob("templates/*.html")
+	renderer, err := view.New("templates")
 	if err != nil {
 		log.Fatal(err)
 	}
 
+	// configure database
 	dbPath := os.Getenv("DB_PATH")
 	if dbPath == "" {
 		dbPath = "forum.db"
@@ -44,6 +40,7 @@ func main() {
 		log.Fatal(err)
 	}
 
+	// configure server address
 	appPort := os.Getenv("PORT")
 	appUrl := os.Getenv("APP_URL")
 	if appPort == "" {
@@ -55,8 +52,8 @@ func main() {
 	appAddr := appUrl + ":" + appPort
 
 	log.Println("Database connected successfully")
-	log.Printf("Server started http://%s", appAddr)
 
+	// configure repositories and services
 	userRepo := r.NewUserRepository(database)
 	sessionRepo := r.NewSessionRepository(database)
 	postRepo := r.NewPostRepository(database)
@@ -71,34 +68,36 @@ func main() {
 	commentService := s.NewCommentService(commentsRepo, postRepo)
 	reactionService := s.NewReactionService(reactionsRepo, postRepo, commentsRepo)
 
+	//  handlers
 	userHandler := h.NewUserHandler(userService, sessionService)
 	postHandler := h.NewPostHandler(
 		postService,
 		categoryService,
 		commentService,
 		reactionService,
-		templates,
+		renderer,
 	)
-	categoryHandler := h.NewCategoryHandler(categoryService, postService, templates)
+	categoryHandler := h.NewCategoryHandler(categoryService, postService, renderer)
+	pageHandler := h.NewPageHandler(renderer)
 	reactionHandler := h.NewReactionHandler(reactionService)
 
+	// routes and middleware
 	mux := http.NewServeMux()
 
 	staticHandler := http.FileServer(http.Dir("./static"))
 
-	// 3. Register the handler to your custom mux, stripping the path prefix
 	mux.Handle("/static/", http.StripPrefix("/static/", staticHandler))
 
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/forum", http.StatusSeeOther)
 	})
-	mux.HandleFunc("GET /login", h.LoginPage)
-	mux.HandleFunc("GET /register", h.RegisterPage)
+	mux.Handle("GET /login", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(pageHandler.LoginPage)))
+	mux.Handle("GET /register", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(pageHandler.RegisterPage)))
 	mux.Handle("POST /logout", h.GlobalErrorHandler(userHandler.Logout))
 	mux.HandleFunc("POST /forum/account", h.GlobalErrorHandler(userHandler.CreateAccount))
 	mux.HandleFunc("POST /forum/login", h.GlobalErrorHandler(userHandler.Login))
 	mux.HandleFunc("GET /health", h.HealthCheck)
-	mux.HandleFunc("GET /error", h.ErrorHandler)
+	mux.Handle("GET /error", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(pageHandler.ErrorPage)))
 	mux.Handle("GET /forum", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetAllPosts)))
 	mux.Handle("POST /posts", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.CreatePost)))
 	mux.HandleFunc("GET /categories", h.GlobalErrorHandler(categoryHandler.GetAll))
@@ -110,24 +109,34 @@ func main() {
 	mux.Handle("POST /dislike", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Dislike)))
 	mux.Handle("POST /unreact", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Unreact)))
 
+	// configure server
 	srv := &http.Server{
-		Addr:         appAddr,
 		Handler:      mux,
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
 		IdleTimeout:  60 * time.Second,
 	}
+
+	// graceful shutdown & start the server
 	rootCtx, stop := signal.NotifyContext(
 		context.Background(),
 		syscall.SIGINT,
 		syscall.SIGTERM,
 	)
 	defer stop()
+
+	ln, err := net.Listen("tcp", appAddr)
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("Server started http://%s", appAddr)
+
 	go func() {
-		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Printf("Server error: %v", err)
+		if err := srv.Serve(ln); err != nil && err != http.ErrServerClosed {
+			log.Fatal(err)
 		}
 	}()
+
 	<-rootCtx.Done()
 	shutdownCtx, cancel := context.WithTimeout(
 		context.Background(),

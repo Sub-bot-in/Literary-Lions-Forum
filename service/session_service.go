@@ -11,7 +11,7 @@ func (s *SessionService) CreateSession(userID int, ctx context.Context) (m.Sessi
 	session := m.Session{
 		ID:        uuid.New().String(),
 		UserID:    userID,
-		ExpiresAt: time.Now().Add(24 * time.Hour),
+		ExpiresAt: time.Now().UTC().Add(24 * time.Hour),
 	}
 
 	createdSession, err := s.repo.CreateSession(session, ctx)
@@ -37,7 +37,7 @@ func (s *SessionService) FindSessionByID(id string, ctx context.Context) (m.Sess
 }
 
 func (s *SessionService) FindUserBySessionID(sessionID string, ctx context.Context) (m.AuthUser, error) {
-	return s.repo.FindUserBySession(sessionID, ctx)
+	return s.repo.FindUserBySession(sessionID, time.Now().UTC(), ctx)
 }
 
 func (s *SessionService) DeleteSession(sessionID string, ctx context.Context) error {

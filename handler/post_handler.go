@@ -81,7 +81,7 @@ func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error 
 		data.Username = user.Username
 	}
 
-	return h.template.ExecuteTemplate(w, "index.html", data)
+	return renderPage(w, h.renderer, "main_page", data)
 }
 
 func (h *PostHandler) GetPost(w http.ResponseWriter, r *http.Request) error {
@@ -134,7 +134,7 @@ func (h *PostHandler) GetPost(w http.ResponseWriter, r *http.Request) error {
 		data.Username = user.Username
 	}
 
-	return h.template.ExecuteTemplate(w, "post.html", data)
+	return renderPage(w, h.renderer, "post", data)
 }
 
 func (h *PostHandler) CreateComment(w http.ResponseWriter, r *http.Request) error {

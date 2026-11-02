@@ -1,0 +1,10 @@
+{{define "categories_with_icons"}}
+    {{if eq .Name "Books"}}📚
+        {{else if eq .Name "Genres"}}🎭
+        {{else if eq .Name "Literary Analysis"}}🔍
+        {{else if eq .Name "Character Studies"}}👤
+        {{else if eq .Name "Author Interviews"}}🎙️
+        {{else if eq .Name "Recommendations"}}⭐
+        {{else}}📖
+    {{end}}
+{{end}}

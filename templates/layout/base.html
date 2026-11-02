@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{block "title" .}}Literary Lions Forum{{end}}</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/reactions.js" defer></script>
+    <script src="/static/local-time.js" defer></script>
+
+</head>
+
+<body>
+    <header class="site-header">
+
+        <div class="header-container">
+            <a href="/forum" class="logo">🦁 Literary Lions</a>
+
+            <nav class="main-navigation">
+                <a href="/forum#categories">Categories</a>
+                <a href="/forum#recent-posts">Recent Posts</a>
+            </nav>
+
+            <div class="authentication">
+
+                {{if .IsLoggedIn}}
+
+                <span class="login-status">👤 {{.Username}}</span>
+                <form action="/logout" method="POST">
+                    <button type="submit" class="button button-secondary">Logout</button>
+                </form>
+
+                {{else}}
+
+                <span class="login-status">Not Registered</span>
+                <a href="/login" class="button button-secondary">
+                    Login
+                </a>
+
+                <a href="/register" class="button button-primary">
+                    Register
+                </a>
+
+                {{end}}
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!----- all the content goes here ----->
+    <main class="main-container">
+        {{template "content" .}}
+    </main>
+    <!----- end of all the coontent ----->
+
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div>
+                <strong>🦁 Literary Lions</strong>
+                <p>A forum for passionate readers.</p>
+            </div>
+
+            {{if not .IsLoggedIn}}
+            <div>
+                <a href="/login">Login</a>
+                <a href="/register">Register</a>
+            </div>
+            {{end}}
+
+        </div>
+    </footer>
+
+</body>
+</html>
