@@ -56,18 +56,28 @@ func (r postRepository) CreatePost(post m.Post, categoryIDs []int, ctx context.C
 }
 
 func (r postRepository) GetAllPosts(size, offset, userID int, ctx context.Context) ([]m.PostView, error) {
-	return r.getPosts(size, offset, 0, userID, ctx)
+	return r.getPosts(size, offset, 0, userID, m.SortNewest, ctx)
 }
 
-func (r postRepository) GetPostsByCategory(categoryID, size, offset, userID int, ctx context.Context) ([]m.PostView, error) {
-	return r.getPosts(size, offset, categoryID, userID, ctx)
+func (r postRepository) GetPostsByCategory(categoryID, size, offset, userID int, sort m.PostSort, ctx context.Context) ([]m.PostView, error) {
+	return r.getPosts(size, offset, categoryID, userID, sort, ctx)
 }
 
-func (r postRepository) getPosts(size, offset, categoryID, userID int, ctx context.Context) ([]m.PostView, error) {
+var postOrderBy = map[m.PostSort]string{
+	m.SortNewest: "posts.created_at DESC, posts.id DESC",
+	m.SortOldest: "posts.created_at ASC, posts.id ASC",
+	m.SortLikes:  "likes_count DESC, posts.created_at DESC, posts.id DESC",
+}
+
+func (r postRepository) getPosts(size, offset, categoryID, userID int, sort m.PostSort, ctx context.Context) ([]m.PostView, error) {
+	orderBy, ok := postOrderBy[sort]
+	if !ok {
+		return nil, fmt.Errorf("%w: unknown post sort %q", m.ErrInvalidInput, sort)
+	}
 	query := `
         SELECT posts.id, posts.title, posts.content, posts.created_at,
                users.username, COUNT(comments.id),
-               (SELECT COUNT(*) FROM post_reactions WHERE post_id = posts.id AND value = 1),
+               (SELECT COUNT(*) FROM post_reactions WHERE post_id = posts.id AND value = 1) AS likes_count,
                (SELECT COUNT(*) FROM post_reactions WHERE post_id = posts.id AND value = -1),
                COALESCE((SELECT value FROM post_reactions WHERE post_id = posts.id AND user_id = ?), 0)
         FROM posts
@@ -79,7 +89,7 @@ func (r postRepository) getPosts(size, offset, categoryID, userID int, ctx conte
               AND post_categories.category_id = ?
         ))
         GROUP BY posts.id, posts.title, posts.content, posts.created_at, users.username
-        ORDER BY posts.created_at DESC
+        ORDER BY ` + orderBy + `
         LIMIT ? OFFSET ?
     `
 

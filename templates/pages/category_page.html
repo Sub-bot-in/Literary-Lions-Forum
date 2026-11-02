@@ -15,6 +15,18 @@
             <p>Posts filed under {{.Category.Name}}.</p>
         </div>
 
+        {{if .IsLoggedIn}}
+        <form method="get" class="sort-form">
+            <label for="sort">Sort by</label>
+            <select id="sort" name="sort">
+                <option value="newest" {{if eq .Sort "newest"}}selected{{end}}>Newest first</option>
+                <option value="oldest" {{if eq .Sort "oldest"}}selected{{end}}>Oldest first</option>
+                <option value="likes" {{if eq .Sort "likes"}}selected{{end}}>Most liked</option>
+            </select>
+            <button type="submit" class="button button-secondary">Apply</button>
+        </form>
+        {{end}}
+
         <div class="posts-list">
             {{range .Posts}}
                 {{template "single_post_view" .}}
