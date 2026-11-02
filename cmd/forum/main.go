@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -51,7 +52,6 @@ func main() {
 	appAddr := appUrl + ":" + appPort
 
 	log.Println("Database connected successfully")
-	log.Printf("Server started http://%s", appAddr)
 
 	// configure repositories and services
 	userRepo := r.NewUserRepository(database)
@@ -111,7 +111,6 @@ func main() {
 
 	// configure server
 	srv := &http.Server{
-		Addr:         appAddr,
 		Handler:      mux,
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
@@ -125,11 +124,19 @@ func main() {
 		syscall.SIGTERM,
 	)
 	defer stop()
+
+	ln, err := net.Listen("tcp", appAddr)
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("Server started http://%s", appAddr)
+
 	go func() {
-		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Printf("Server error: %v", err)
+		if err := srv.Serve(ln); err != nil && err != http.ErrServerClosed {
+			log.Fatal(err)
 		}
 	}()
+
 	<-rootCtx.Done()
 	shutdownCtx, cancel := context.WithTimeout(
 		context.Background(),
