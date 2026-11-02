@@ -65,7 +65,7 @@ func (r postRepository) GetPostsByCategory(categoryID, size, offset, userID int,
 
 func (r postRepository) getPosts(size, offset, categoryID, userID int, ctx context.Context) ([]m.PostView, error) {
 	query := `
-        SELECT posts.id, posts.title, posts.content,
+        SELECT posts.id, posts.title, posts.content, posts.created_at,
                users.username, COUNT(comments.id),
                (SELECT COUNT(*) FROM post_reactions WHERE post_id = posts.id AND value = 1),
                (SELECT COUNT(*) FROM post_reactions WHERE post_id = posts.id AND value = -1),
@@ -78,7 +78,7 @@ func (r postRepository) getPosts(size, offset, categoryID, userID int, ctx conte
             WHERE post_categories.post_id = posts.id
               AND post_categories.category_id = ?
         ))
-        GROUP BY posts.id, posts.title, posts.content, users.username
+        GROUP BY posts.id, posts.title, posts.content, posts.created_at, users.username
         ORDER BY posts.created_at DESC
         LIMIT ? OFFSET ?
     `
@@ -99,6 +99,7 @@ func (r postRepository) getPosts(size, offset, categoryID, userID int, ctx conte
 			&post.ID,
 			&post.Title,
 			&post.Content,
+			&post.CreatedAt,
 			&post.Username,
 			&post.CommentsCount,
 			&post.Reactions.Summary.Likes,
@@ -190,13 +191,13 @@ func (r postRepository) GetCategoriesForPosts(postIDs []int, ctx context.Context
 
 func (r postRepository) GetPostByID(id int, ctx context.Context) (m.PostView, error) {
 	query := `
-        SELECT posts.id, posts.title, posts.content,
+        SELECT posts.id, posts.title, posts.content, posts.created_at,
                users.username, COUNT(comments.id)
         FROM posts
         JOIN users ON posts.user_id = users.id
         LEFT JOIN comments ON comments.post_id = posts.id
         WHERE posts.id = ?
-        GROUP BY posts.id, posts.title, posts.content, users.username
+        GROUP BY posts.id, posts.title, posts.content, posts.created_at, users.username
     `
 
 	var post m.PostView
@@ -205,6 +206,7 @@ func (r postRepository) GetPostByID(id int, ctx context.Context) (m.PostView, er
 		&post.ID,
 		&post.Title,
 		&post.Content,
+		&post.CreatedAt,
 		&post.Username,
 		&post.CommentsCount,
 	)

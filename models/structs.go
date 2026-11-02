@@ -76,6 +76,7 @@ type PostView struct {
 	Title         string
 	Content       string
 	Username      string
+	CreatedAt     time.Time
 	CommentsCount int
 	Categories    []Category
 	Reactions     ReactionControls

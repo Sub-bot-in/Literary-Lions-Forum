@@ -13,6 +13,7 @@
     </div>
     <div class="post-information">
         <span>👤 {{.Username}}</span>
+        <span>🕒 {{template "timestamp" .CreatedAt}}</span>
         <span>💬 {{.CommentsCount}} comments</span>
     </div>
     {{template "reaction-controls" .Reactions}}
