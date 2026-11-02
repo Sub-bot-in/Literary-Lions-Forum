@@ -127,6 +127,19 @@ a {
     border-color: #70695f;
 }
 
+.reply-button {
+    background: none;
+    border: none;
+    color: #8a682c;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 8px 0;
+}
+
+.reply-button:hover {
+    text-decoration: underline;
+}
+
 /* ================= MAIN ================= */
 
 .main-container {

@@ -46,6 +46,15 @@
                             {{range lines .Content}}{{if .}}<p>{{.}}</p>{{else}}<br>{{end}}{{end}}
                         </div>
                         {{template "reaction-controls" .Reactions}}
+                        {{if $.IsLoggedIn}}
+                            <button
+                                type="button"
+                                class="reply-button"
+                                data-username="{{.Username}}"
+                                onclick="replyToComment(this)">
+                                Reply
+                            </button>
+                             {{end}}
                     </div>
                     {{else}}
                     <p>No comments yet.</p>
@@ -68,4 +77,14 @@
 
             </article>
         </section>
+        <script>
+        function replyToComment(button) {
+            const username = button.dataset.username;
+            const textarea = document.getElementById("content");
+
+            textarea.value += "@" + username + " ";
+            textarea.scrollIntoView({ behavior: "smooth", block: "center" });
+            textarea.focus();
+        }
+        </script>
 {{end}}
