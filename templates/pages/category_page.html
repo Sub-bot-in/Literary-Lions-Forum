@@ -17,30 +17,7 @@
 
         <div class="posts-list">
             {{range .Posts}}
-            <article class="post">
-                <div class="post-header">
-                    <a href="/posts/{{.ID}}" class="post-title">{{.Title}}</a>
-                    <div class="post-category">
-                        {{range .Categories}}
-                        <a href="/categories/{{.ID}}">{{.Name}}</a>
-                        {{end}}
-                    </div>
-                </div>
-                <div class="post-content">
-                    {{range preview .Content 2 150}}<p>{{.}}</p>{{end}}
-                </div>
-                <div class="post-information">
-                    <span>👤 {{.Username}}</span>
-                    <span>💬 {{.CommentsCount}} comments</span>
-                </div>
-                {{template "reaction-controls" .Reactions}}
-                <div class="post-actions">
-                    <a href="/posts/{{.ID}}" class="button button-secondary">View Discussion</a>
-                    {{if $.IsLoggedIn}}
-                    <a href="/posts/{{.ID}}#comment" class="button button-secondary">Add Comment</a>
-                    {{end}}
-                </div>
-            </article>
+                {{template "single_post_view" .}}
             {{else}}
             <div class="empty-state">
                 <h3>No discussions in this category yet</h3>

@@ -20,8 +20,8 @@ func New(dir string) (*Renderer, error) {
 	}
 
 	pageFiles := map[string][]string{
-		"main_page": {"pages/main_page.html", "partials/category_icons.html", "partials/pagination.html", "partials/reaction_controls.html"},
-		"category":  {"pages/category_page.html", "partials/pagination.html", "partials/reaction_controls.html"},
+		"main_page": {"pages/main_page.html", "partials/category_icons.html", "partials/pagination.html", "partials/reaction_controls.html", "partials/post_preview.html"},
+		"category":  {"pages/category_page.html", "partials/category_icons.html", "partials/pagination.html", "partials/reaction_controls.html", "partials/post_preview.html"},
 		"post":      {"pages/post_page.html", "partials/reaction_controls.html"},
 		"login":     {"pages/login_page.html"},
 		"register":  {"pages/register_page.html"},
