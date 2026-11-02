@@ -144,9 +144,10 @@ type PostPageData struct {
 }
 
 type ProfilePageData struct {
-	IsLoggedIn bool
-	Username   string
-	Email      string
-	Success    string
-	Error      string
+	IsLoggedIn    bool
+	Username      string
+	Email         string
+	Success       string
+	Error         string
+	InputUsername string
 }

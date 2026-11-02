@@ -10,6 +10,13 @@
 
     <div class="profile-page">
         <h1>My Profile</h1>
+        <p>Manage your account information</p>
+        {{if .Error}}
+        <div class="error-message">
+            {{.Error}}
+        </div>
+        {{end}}
+
         {{if eq .Success "1"}}
         <div class="success-message">
             Your profile has been updated successfully!
@@ -19,7 +26,6 @@
             Your password has been changed successfully!
         </div>
         {{end}}
-        <p>Manage your account information</p>
 
         <section class="profile-section">
             <h2>Account Information</h2>
@@ -32,7 +38,7 @@
                         type="text"
                         id="username"
                         name="username"
-                        value="{{.Username}}"
+                        value="{{.InputUsername}}"
                         required>
                 </div>
 
@@ -59,11 +65,7 @@
 
             <form action="/profile/password" method="POST">
 
-                {{if .Error}}
-                <div class="error-message">
-                    {{.Error}}
-                </div>
-                {{end}}
+
 
                 <div class="form-group">
                     <label for="current-password">Current Password</label>

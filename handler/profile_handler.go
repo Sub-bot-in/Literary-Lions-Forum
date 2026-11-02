@@ -21,10 +21,11 @@ func (h *UserHandler) ProfilePage(w http.ResponseWriter, r *http.Request) error 
 	}
 
 	data := m.ProfilePageData{
-		IsLoggedIn: true,
-		Username:   user.Username,
-		Email:      user.Email,
-		Success:    r.URL.Query().Get("success"),
+		IsLoggedIn:    true,
+		Username:      user.Username,
+		InputUsername: user.Username,
+		Email:         user.Email,
+		Success:       r.URL.Query().Get("success"),
 	}
 
 	return renderPage(w, h.renderer, "profile_page", data)
@@ -43,7 +44,25 @@ func (h *UserHandler) UpdateProfile(w http.ResponseWriter, r *http.Request) erro
 
 	err := h.service.UpdateUser(user.ID, email, username, ctx)
 	if err != nil {
-		return err
+		if !errors.Is(err, m.ErrBadRequest) {
+			return err
+		}
+
+		currentUser, getErr := h.service.FindUserByID(user.ID, ctx)
+		if getErr != nil {
+			return getErr
+		}
+
+		data := m.ProfilePageData{
+			IsLoggedIn:    true,
+			Username:      currentUser.Username,
+			Email:         email,
+			InputUsername: username,
+			Error:         err.Error(),
+		}
+
+		w.WriteHeader(http.StatusBadRequest)
+		return renderPage(w, h.renderer, "profile_page", data)
 	}
 
 	http.Redirect(w, r, "/profile?success=1", http.StatusSeeOther)

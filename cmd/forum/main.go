@@ -110,8 +110,7 @@ func main() {
 	mux.Handle("POST /unreact", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Unreact)))
 	mux.Handle("GET /profile", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(userHandler.ProfilePage)))
 	mux.Handle("POST /profile/update", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(userHandler.UpdateProfile)))
-	mux.Handle(
-		"POST /profile/password", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(userHandler.ChangePassword)))
+	mux.Handle("POST /profile/password", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(userHandler.ChangePassword)))
 
 	// configure server
 	srv := &http.Server{
