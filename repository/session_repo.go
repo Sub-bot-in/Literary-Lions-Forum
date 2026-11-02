@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	m "forum/models"
+	"time"
 )
 
 func (r sessionRepository) CreateSession(session m.Session, ctx context.Context) (m.Session, error) {
@@ -65,18 +66,18 @@ func (r sessionRepository) DeleteSession(id string, ctx context.Context) error {
 	return nil
 }
 
-func (r sessionRepository) FindUserBySession(sessionID string, ctx context.Context) (m.AuthUser, error) {
+func (r sessionRepository) FindUserBySession(sessionID string, now time.Time, ctx context.Context) (m.AuthUser, error) {
 	query := `
 		SELECT users.id, users.username
 		FROM sessions
 		JOIN users ON sessions.user_id = users.id
 		WHERE sessions.id = ?
-		AND sessions.expires_at > CURRENT_TIMESTAMP
+		AND sessions.expires_at > ?
 	`
 
 	var user m.AuthUser
 
-	err := r.db.QueryRowContext(ctx, query, sessionID).Scan(
+	err := r.db.QueryRowContext(ctx, query, sessionID, now).Scan(
 		&user.ID,
 		&user.Username,
 	)

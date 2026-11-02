@@ -18,14 +18,14 @@ func (r postRepository) CreatePost(post m.Post, categoryIDs []int, ctx context.C
 	defer tx.Rollback()
 
 	query := `
-		INSERT INTO posts (user_id, title, content, created_at)
-		VALUES (?,?,?,?)
+		INSERT INTO posts (user_id, title, content)
+		VALUES (?,?,?)
 		RETURNING id, user_id, title, content, created_at
 	`
 
 	var createdPost m.Post
 
-	err = tx.QueryRowContext(ctx, query, post.UserID, post.Title, post.Content, post.CreatedAt).Scan(
+	err = tx.QueryRowContext(ctx, query, post.UserID, post.Title, post.Content).Scan(
 		&createdPost.ID,
 		&createdPost.UserID,
 		&createdPost.Title,

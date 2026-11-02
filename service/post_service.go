@@ -4,7 +4,6 @@ import (
 	"context"
 	m "forum/models"
 	"strings"
-	"time"
 )
 
 func (s *PostService) CreatePost(userID int, input m.CreatePostInput, ctx context.Context) (m.Post, error) {
@@ -22,10 +21,9 @@ func (s *PostService) CreatePost(userID int, input m.CreatePostInput, ctx contex
 	}
 
 	post := m.Post{
-		UserID:    userID,
-		Title:     input.Title,
-		Content:   input.Content,
-		CreatedAt: time.Now(),
+		UserID:  userID,
+		Title:   input.Title,
+		Content: input.Content,
 	}
 
 	createdPost, err := s.repo.CreatePost(post, categoryIDs, ctx)
