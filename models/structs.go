@@ -142,3 +142,11 @@ type PostPageData struct {
 	Post       PostView
 	Comments   []CommentView
 }
+
+type ProfilePageData struct {
+	IsLoggedIn bool
+	Username   string
+	Email      string
+	Success    string
+	Error      string
+}

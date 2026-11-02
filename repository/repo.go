@@ -59,6 +59,9 @@ type UserRepository interface {
 	CreateUser(string, string, string, context.Context) (m.User, error)
 	FindUserByUsername(string, context.Context) (m.User, error)
 	FindUserByEmail(string, context.Context) (m.User, error)
+	FindUserByID(id int, ctx context.Context) (m.User, error)
+	UpdateUser(id int, email, username string, ctx context.Context) error
+	UpdatePassword(id int, passwordHash string, ctx context.Context) error
 }
 
 type SessionRepository interface {

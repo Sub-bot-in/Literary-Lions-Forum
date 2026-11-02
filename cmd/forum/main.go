@@ -69,7 +69,7 @@ func main() {
 	reactionService := s.NewReactionService(reactionsRepo, postRepo, commentsRepo)
 
 	//  handlers
-	userHandler := h.NewUserHandler(userService, sessionService)
+	userHandler := h.NewUserHandler(userService, sessionService, renderer)
 	postHandler := h.NewPostHandler(
 		postService,
 		categoryService,
@@ -108,6 +108,10 @@ func main() {
 	mux.Handle("POST /like", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Like)))
 	mux.Handle("POST /dislike", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Dislike)))
 	mux.Handle("POST /unreact", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Unreact)))
+	mux.Handle("GET /profile", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(userHandler.ProfilePage)))
+	mux.Handle("POST /profile/update", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(userHandler.UpdateProfile)))
+	mux.Handle(
+		"POST /profile/password", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(userHandler.ChangePassword)))
 
 	// configure server
 	srv := &http.Server{
