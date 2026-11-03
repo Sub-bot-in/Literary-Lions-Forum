@@ -49,6 +49,8 @@ func New(dir string) (*Renderer, error) {
 		"register": {"pages/register_page.html"},
 
 		"error": {"pages/error_page.html"},
+
+		"profile_page": {"pages/profile_page.html"},
 	}
 
 	pages := make(map[string]*template.Template, len(pageFiles))
