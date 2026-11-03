@@ -56,11 +56,26 @@ func (r postRepository) CreatePost(post m.Post, categoryIDs []int, ctx context.C
 }
 
 func (r postRepository) GetAllPosts(size, offset, userID int, ctx context.Context) ([]m.PostView, error) {
-	return r.getPosts(size, offset, 0, userID, m.SortNewest, ctx)
+	return r.getPosts(size, offset, 0, userID, m.SortNewest, nil, ctx)
 }
 
 func (r postRepository) GetPostsByCategory(categoryID, size, offset, userID int, sort m.PostSort, ctx context.Context) ([]m.PostView, error) {
-	return r.getPosts(size, offset, categoryID, userID, sort, ctx)
+	return r.getPosts(size, offset, categoryID, userID, sort, nil, ctx)
+}
+
+func (r postRepository) SearchPosts(terms []string, size, offset, userID int, ctx context.Context) ([]m.PostView, error) {
+	return r.getPosts(size, offset, 0, userID, m.SortNewest, terms, ctx)
+}
+
+func searchConditions(terms []string) (string, []any) {
+	var sql strings.Builder
+	var args []any
+	for _, term := range terms {
+		sql.WriteString(` AND (posts.title LIKE ? OR posts.content LIKE ?)`)
+		pattern := "%" + term + "%"
+		args = append(args, pattern, pattern)
+	}
+	return sql.String(), args
 }
 
 var postOrderBy = map[m.PostSort]string{
@@ -69,11 +84,12 @@ var postOrderBy = map[m.PostSort]string{
 	m.SortLikes:  "likes_count DESC, posts.created_at DESC, posts.id DESC",
 }
 
-func (r postRepository) getPosts(size, offset, categoryID, userID int, sort m.PostSort, ctx context.Context) ([]m.PostView, error) {
+func (r postRepository) getPosts(size, offset, categoryID, userID int, sort m.PostSort, terms []string, ctx context.Context) ([]m.PostView, error) {
 	orderBy, ok := postOrderBy[sort]
 	if !ok {
 		return nil, fmt.Errorf("%w: unknown post sort %q", m.ErrInvalidInput, sort)
 	}
+	search, searchArgs := searchConditions(terms)
 	query := `
         SELECT posts.id, posts.title, posts.content, posts.created_at,
                users.username, COUNT(comments.id),
@@ -87,13 +103,16 @@ func (r postRepository) getPosts(size, offset, categoryID, userID int, sort m.Po
             SELECT 1 FROM post_categories
             WHERE post_categories.post_id = posts.id
               AND post_categories.category_id = ?
-        ))
+        ))` + search + `
         GROUP BY posts.id, posts.title, posts.content, posts.created_at, users.username
         ORDER BY ` + orderBy + `
         LIMIT ? OFFSET ?
     `
 
-	rows, err := r.db.QueryContext(ctx, query, userID, categoryID, categoryID, size, offset)
+	args := append([]any{userID, categoryID, categoryID}, searchArgs...)
+	args = append(args, size, offset)
+
+	rows, err := r.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("%w: failed to get posts: %w", m.ErrInternalIssue, err)
 	}

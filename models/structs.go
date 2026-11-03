@@ -27,6 +27,14 @@ type CategoryPageData struct {
 	Pagination PaginationData
 }
 
+type SearchPageData struct {
+	IsLoggedIn bool
+	Username   string
+	Query      string
+	Searched   bool
+	Posts      []PostView
+}
+
 type PaginationData struct {
 	Page        int
 	HasPrevious bool

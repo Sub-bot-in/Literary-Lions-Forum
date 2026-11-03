@@ -84,6 +84,50 @@ func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error 
 	return renderPage(w, h.renderer, "main_page", data)
 }
 
+func (h *PostHandler) Search(w http.ResponseWriter, r *http.Request) error {
+	ctx := r.Context()
+
+	page, size, err := helper.GetPaginationParams(r)
+	if err != nil {
+		return m.ErrInvalidInput
+	}
+	terms, err := helper.GetSearchTerms(r)
+	if err != nil {
+		return m.ErrInvalidInput
+	}
+
+	user, loggedIn := ctx.Value(middleware.AuthUserKey).(m.AuthUser)
+	userID := 0
+	if loggedIn {
+		userID = user.ID
+	}
+
+	data := m.SearchPageData{
+		IsLoggedIn: loggedIn,
+		Query:      r.URL.Query().Get("q"),
+		Searched:   len(terms) > 0,
+	}
+	if loggedIn {
+		data.Username = user.Username
+	}
+
+	if data.Searched {
+		posts, err := h.service.SearchPosts(terms, page, size, userID, ctx)
+		if err != nil {
+			return err
+		}
+		for i := range posts {
+			posts[i].Reactions.IsLoggedIn = loggedIn
+			posts[i].Reactions.IsPost = true
+			posts[i].Reactions.TargetID = posts[i].ID
+			posts[i].Reactions.ReturnTo = r.URL.RequestURI()
+		}
+		data.Posts = posts
+	}
+
+	return renderPage(w, h.renderer, "search", data)
+}
+
 func (h *PostHandler) GetPost(w http.ResponseWriter, r *http.Request) error {
 	ctx := r.Context()
 
