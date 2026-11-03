@@ -25,6 +25,7 @@
 
                 <div class="post-information">
                     <span>Posted by {{.Post.Username}}</span>
+                    <span>{{template "timestamp" .Post.CreatedAt}}</span>
                     <span>{{.Post.CommentsCount}} comments</span>
                 </div>
                 {{template "reaction-controls" .Post.Reactions}}
@@ -38,9 +39,7 @@
                     <div class="comment">
                         <div class="comment-header">
                             <strong>{{.Username}}</strong>
-                            <time datetime="{{.CreatedAt.UTC.Format "2006-01-02T15:04:05Z07:00"}}">
-                                {{.CreatedAt.UTC.Format "January 2, 2006 at 15:04 UTC"}}
-                            </time>
+                            {{template "timestamp" .CreatedAt}}
                         </div>
                         <div class="comment-content">
                             {{range lines .Content}}{{if .}}<p>{{.}}</p>{{else}}<br>{{end}}{{end}}

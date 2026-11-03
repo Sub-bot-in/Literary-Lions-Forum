@@ -66,16 +66,19 @@ func (s *PostService) validateCategoryIDs(ids []int, ctx context.Context) ([]int
 	return result, nil
 }
 
-func (s *PostService) GetPostsByCategory(categoryID, page, size, userID int, ctx context.Context) (m.Category, []m.PostView, bool, error) {
+func (s *PostService) GetPostsByCategory(categoryID, page, size, userID int, sort m.PostSort, ctx context.Context) (m.Category, []m.PostView, bool, error) {
 	offset, err := paginationOffset(page, size)
 	if categoryID < 1 || err != nil {
 		return m.Category{}, nil, false, m.ErrInvalidInput
+	}
+	if sort != m.SortNewest && userID == 0 {
+		return m.Category{}, nil, false, m.ErrUnauthorized
 	}
 	category, err := s.categoryRepo.FindByID(categoryID, ctx)
 	if err != nil {
 		return m.Category{}, nil, false, err
 	}
-	posts, err := s.repo.GetPostsByCategory(categoryID, size+1, offset, userID, ctx)
+	posts, err := s.repo.GetPostsByCategory(categoryID, size+1, offset, userID, sort, ctx)
 	if err != nil {
 		return m.Category{}, nil, false, err
 	}

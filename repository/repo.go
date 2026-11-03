@@ -74,7 +74,7 @@ type SessionRepository interface {
 type PostRepository interface {
 	CreatePost(m.Post, []int, context.Context) (m.Post, error)
 	GetAllPosts(int, int, int, context.Context) ([]m.PostView, error)
-	GetPostsByCategory(int, int, int, int, context.Context) ([]m.PostView, error)
+	GetPostsByCategory(int, int, int, int, m.PostSort, context.Context) ([]m.PostView, error)
 
 	GetCategoriesForPosts([]int, context.Context) (map[int][]m.Category, error)
 	GetPostByID(int, context.Context) (m.PostView, error)
