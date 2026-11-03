@@ -1,0 +1,110 @@
+
+{{define "title"}}My Profile | Literary Lions{{end}}
+
+{{define "content"}}
+<section class="forum-section">
+
+    <p class="back-link">
+        <a href="/forum">← Back to forum</a>
+    </p>
+
+    <div class="profile-page">
+        <h1>My Profile</h1>
+        <p>Manage your account information</p>
+        {{if .Error}}
+        <div class="error-message">
+            {{.Error}}
+        </div>
+        {{end}}
+
+        {{if eq .Success "1"}}
+        <div class="success-message">
+            Your profile has been updated successfully!
+        </div>
+        {{else if eq .Success "password"}}
+        <div class="success-message">
+            Your password has been changed successfully!
+        </div>
+        {{end}}
+
+        <section class="profile-section">
+            <h2>Account Information</h2>
+
+            <form action="/profile/update" method="POST">
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        value="{{.InputUsername}}"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{.Email}}"
+                        required>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="button button-primary">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="profile-section">
+            <h2>Change Password</h2>
+
+            <form action="/profile/password" method="POST">
+
+
+
+                <div class="form-group">
+                    <label for="current-password">Current Password</label>
+                    <input
+                        type="password"
+                        id="current-password"
+                        name="current_password"
+                        autocomplete="current-password"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-password">New Password</label>
+                    <input
+                        type="password"
+                        id="new-password"
+                        name="new_password"
+                        autocomplete="new-password"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm-password">Confirm New Password</label>
+                    <input
+                        type="password"
+                        id="confirm-password"
+                        name="confirm_password"
+                        autocomplete="new-password"
+                        required>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="button button-primary">
+                        Change Password
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+</section>
+{{end}}

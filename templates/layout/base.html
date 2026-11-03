@@ -29,8 +29,7 @@
 
                 {{if .IsLoggedIn}}
 
-                <span class="login-status">👤 {{.Username}}</span>
-                <form action="/logout" method="POST">
+                <a href="/profile" class="login-status">👤 {{.Username}}</a>                <form action="/logout" method="POST">
                     <button type="submit" class="button button-secondary">Logout</button>
                 </form>
 

@@ -8,12 +8,14 @@ import (
 type UserHandler struct {
 	service        *service.UserService
 	sessionService *service.SessionService
+	renderer       *templates.Renderer
 }
 
-func NewUserHandler(userService *service.UserService, sessionService *service.SessionService) *UserHandler {
+func NewUserHandler(userService *service.UserService, sessionService *service.SessionService, renderer *templates.Renderer) *UserHandler {
 	return &UserHandler{
 		service:        userService,
 		sessionService: sessionService,
+		renderer:       renderer,
 	}
 }
 

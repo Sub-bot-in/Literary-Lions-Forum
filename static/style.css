@@ -79,6 +79,11 @@ a {
 
     white-space: nowrap;
 
+
+}
+
+.login-status:hover {
+    text-decoration: underline;
 }
 
 /* ================= BUTTONS ================= */
@@ -125,6 +130,19 @@ a {
     background: transparent;
     color: white;
     border-color: #70695f;
+}
+
+.reply-button {
+    background: none;
+    border: none;
+    color: #8a682c;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 8px 0;
+}
+
+.reply-button:hover {
+    text-decoration: underline;
 }
 
 /* ================= MAIN ================= */
@@ -840,4 +858,21 @@ a {
 
 .back-link a:hover {
     text-decoration: underline;
+}
+
+/* ================= PROFILE PAGE ================= */
+.success-message {
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 12px 16px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+}
+
+.error-message {
+    background: #fce8e6;
+    color: #b3261e;
+    padding: 12px 16px;
+    border-radius: 5px;
+    margin-bottom: 20px;
 }
