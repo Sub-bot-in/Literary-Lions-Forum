@@ -74,7 +74,7 @@ func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error 
 		IsLoggedIn: loggedIn,
 		Posts:      posts,
 		Categories: categories,
-		Pagination: helper.NewPaginationData("/forum", page, size, hasNext),
+		Pagination: helper.NewPaginationData("/forum", page, size, m.SortNewest, hasNext),
 	}
 
 	if loggedIn {

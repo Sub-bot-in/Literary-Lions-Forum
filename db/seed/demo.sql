@@ -87,6 +87,81 @@ The reason why you must avoid modern works at the beginning is simply that you a
 
 Source: Arnold Bennett, Literary Taste: How to Form It (1909), Chapter IV. Public domain. https://www.gutenberg.org/ebooks/3640', datetime('now', '-48 hours'));
 
+INSERT INTO posts (id, user_id, title, content, created_at) VALUES
+	(9, 1, 'Goethe on borrowing: "What is there is mine"', 'Eckermann records a talk with Goethe and Professor Riemer in 1825. The question: is it wrong for a poet to take a scene from another book?
+
+Professor Riemer was announced, Rehbein took leave, and Riemer sat down with us. The conversation still turned on the _motives_ of the Servian love-poems. Riemer was acquainted with the topic, and made the remark that, according to the table of contents given above, not only could poems be made, but that the same motives had been already used by the Germans, without any knowledge that they had been treated in Servia. He mentioned some poems of his own, and I mentioned some poems by Goethe, which had occurred to me during the reading.
+
+"The world," said Goethe, "remains always the same; situations are repeated; one people lives, loves, and feels like another; why should not one poet write like another? The situations of life are alike; why, then, should those of poems be unlike?"
+
+"This very similarity in life and sensation," said Riemer, "makes us all able to appreciate the poetry of other nations. If this were not the case, we should never know what foreign poems were about."
+
+"I am, therefore," said I, "always surprised at the learned, who seem to suppose that poetizing proceeds not from life to the poem, but from the book to the poem. They are always saying, ''He got this here; he got that there.'' If, for instance, they find passages in Shakespeare which are also to be found in the ancients, they say he must have taken them from the ancients. Thus there is a situation in Shakespeare, where, on the sight of a beautiful girl, the parents are congratulated who call her daughter, and the youth who will lead her home as his bride. And because the same thing occurs in Homer, Shakespeare, forsooth, has taken it from Homer. How odd! As if one had to go so far for such things, and did not have them before one''s eyes, feel them and utter them every day." "Ah, yes," said Goethe, "it is very ridiculous."
+
+"Lord Byron, too," said I, "is no wiser, when he takes _Faust_ to pieces, and thinks you found one thing here, the other there."
+
+"The greater part of those fine things cited by Lord Byron," said Goethe, "I have never even read, much less did I think of them, when I was writing _Faust_. But Lord Byron is great only as a poet; as soon as he reflects, he is a child. He knows not how to help himself against the stupid attacks of the same kind made upon him by his own countrymen. He ought to have expressed himself more strongly against them. ''What is there is mine,'' he should have said, ''and whether I got it from a book or from life, is of no consequence; the only point is, whether I have made a right use of it.'' Walter Scott used a scene from my _Egmont_, and he had a right to do so; and because he did it well, he deserves praise. He has also copied the character of my Mignon in one of his romances; but whether with equal judgment, is another question. Lord Byron''s transformed Devil is a continuation of Mephistopheles, and quite right too. If, from the whim of originality, he had departed from the model, he would certainly have fared worse. Thus, my Mephistopheles sings a song from Shakespeare, and why should he not? Why should I give myself the trouble of inventing one of my own, when this said just what was wanted. If, too, the prologue to my _Faust_ is something like the beginning of Job, that is again quite right, and I am rather to be praised than censured."
+
+Source: J. P. Eckermann, Conversations with Goethe, translated by John Oxenford (1850). Public domain. https://www.gutenberg.org/ebooks/11366', datetime('now', '-6 hours')),
+	(10, 6, 'Dr Johnson on Richardson and Fielding', 'James Boswell wrote down two talks where Samuel Johnson compares Richardson and Fielding. The first talk is from 1768, at Oxford. The second is from 1772, in London.
+
+Talking of some of the modern plays, he said False Delicacy was totally void of character. He praised Goldsmith''s Good-natured Man; said, it was the best comedy that had appeared since The Provoked Husband, and that there had not been of late any such character exhibited on the stage as that of Croaker. I observed it was the Suspirius of his Rambler. He said, Goldsmith had owned he had borrowed it from thence. ''Sir, (continued he,) there is all the difference in the world between characters of nature and characters of manners; and THERE is the difference between the characters of Fielding and those of Richardson. Characters of manners are very entertaining; but they are to be understood by a more superficial observer than characters of nature, where a man must dive into the recesses of the human heart.''
+
+It always appeared to me that he estimated the compositions of Richardson too highly, and that he had an unreasonable prejudice against Fielding. In comparing those two writers, he used this expression: ''that there was as great a difference between them as between a man who knew how a watch was made, and a man who could tell the hour by looking on the dial-plate.''
+
+Fielding being mentioned, Johnson exclaimed, ''he was a blockhead;'' and upon my expressing my astonishment at so strange an assertion, he said, ''What I mean by his being a blockhead is that he was a barren rascal.'' BOSWELL. ''Will you not allow, Sir, that he draws very natural pictures of human life?'' JOHNSON. ''Why, Sir, it is of very low life. Richardson used to say, that had he not known who Fielding was, he should have believed he was an ostler. Sir, there is more knowledge of the heart in one letter of Richardson''s, than in all Tom Jones. I, indeed, never read Joseph Andrews.'' ERSKINE. ''Surely, Sir, Richardson is very tedious.'' JOHNSON. ''Why, Sir, if you were to read Richardson for the story, your impatience would be so much fretted that you would hang yourself. But you must read him for the sentiment, and consider the story as only giving occasion to the sentiment.''
+
+Source: James Boswell, The Life of Samuel Johnson (1791). Public domain. https://www.gutenberg.org/ebooks/1564', datetime('now', '-10 hours')),
+	(11, 3, 'Johnson: read as inclination leads you', 'Boswell on an evening with Samuel Johnson in 1763. Do you follow a reading plan, or do you read what you like?
+
+He enlarged very convincingly upon the excellence of rhyme over blank verse in English poetry. I mentioned to him that Dr. Adam Smith, in his lectures upon composition, when I studied under him in the College of Glasgow, had maintained the same opinion strenuously, and I repeated some of his arguments. JOHNSON. ''Sir, I was once in company with Smith, and we did not take to each other; but had I known that he loved rhyme as much as you tell me he does, I should have HUGGED him.''
+
+''Idleness is a disease which must be combated; but I would not advise a rigid adherence to a particular plan of study. I myself have never persisted in any plan for two days together. A man ought to read just as inclination leads him; for what he reads as a task will do him little good. A young man should read five hours in a day, and so may acquire a great deal of knowledge.''
+
+Source: James Boswell, The Life of Samuel Johnson (1791). Public domain. https://www.gutenberg.org/ebooks/1564', datetime('now', '-20 hours')),
+	(12, 2, 'Coleridge on Shakespeare, Crabbe and Southey', 'From the Table Talk of Samuel Taylor Coleridge, 5 March 1834. His nephew wrote down what Coleridge said:
+
+Shakspeare''s intellectual action is wholly unlike that of Ben Jonson or Beaumont and Fletcher. The latter see the totality of a sentence or passage, and then project it entire. Shakspeare goes on creating, and evolving B. out of A., and C. out of B., and so on, just as a serpent moves, which makes a fulcrum of its own body, and seems for ever twisting and untwisting its own strength.
+
+I think Crabbe and Southey are something alike; but Crabbe''s poems are founded on observation and real life--Southey''s on fancy and books. In facility they are equal, though Crabbe''s English is of course not upon a level with Southey''s, which is next door to faultless. But in Crabbe there is an absolute defect of the high imagination; he gives me little or no pleasure: yet, no doubt, he has much power of a certain kind, and it is good to cultivate, even at some pains, a catholic taste in literature. I read all sorts of books with some pleasure except modern sermons and treatises on political economy.
+
+I have received a great deal of pleasure from some of the modern novels, especially Captain Marryat''s "Peter Simple." That book is nearer Smollett than any I remember. And "Tom Cringle''s Log" in Blackwood is also most excellent.
+
+Source: Samuel Taylor Coleridge, Specimens of the Table Talk (1835). Public domain. https://www.gutenberg.org/ebooks/8489', datetime('now', '-26 hours')),
+	(13, 7, 'Coleridge: Chaucer is not obsolete', 'Coleridge''s Table Talk, 15 March 1834. Should modern readers still read Chaucer in the original?
+
+I take unceasing delight in Chaucer. His manly cheerfulness is especially delicious to me in my old age. How exquisitely tender he is, and yet how perfectly free from the least touch of sickly melancholy or morbid drooping! The sympathy of the poet with the subjects of his poetry is particularly remarkable in Shakspeare and Chaucer; but what the first effects by a strong act of imagination and mental metamorphosis, the last does without any effort, merely by the inborn kindly joyousness of his nature. How well we seem to know Chaucer! How absolutely nothing do we know of Shakspeare!
+
+I cannot in the least allow any necessity for Chaucer''s poetry, especially the Canterbury Tales, being considered obsolete. Let a few plain rules be given for sounding the final _è_ of syllables, and for expressing the termination of such words as _ocëan_, and _natiön_, &c. as dissyllables,--or let the syllables to be sounded in such cases be marked by a competent metrist. This simple expedient would, with a very few trifling exceptions, where the errors are inveterate, enable any reader to feel the perfect smoothness and harmony of Chaucer''s verse.
+
+As to understanding his language, if you read twenty pages with a good glossary, you surely can find no further difficulty, even as it is; but I should have no objection to see this done:--Strike out those words which are now obsolete, and I will venture to say that I will replace every one of them by words still in use out of Chaucer himself, or Gower his disciple. I don''t want this myself: I rather like to see the significant terms which Chaucer unsuccessfully offered as candidates for admission into our language; but surely so very slight a change of the text may well be pardoned, even by black--_letterati_, for the purpose of restoring so great a poet to his ancient and most deserved popularity.
+
+Shakspeare is of no age. It is idle to endeavour to support his phrases by quotations from Ben Jonson, Beaumont and Fletcher, &c. His language is entirely his own, and the younger dramatists imitated him. The construction of Shakspeare''s sentences, whether in verse or prose, is the necessary and homogeneous vehicle of his peculiar manner of thinking. His is not the style of the age. More particularly, Shakspeare''s blank verse is an absolutely new creation.
+
+Source: Samuel Taylor Coleridge, Specimens of the Table Talk (1835). Public domain. https://www.gutenberg.org/ebooks/8489', datetime('now', '-36 hours')),
+	(14, 4, 'Goethe: why do young French writers mature so fast?', 'Eckermann and Goethe talk about the young critic Ampère on 3 May 1827:
+
+"I can well comprehend," said I, "that a person may be young and may still produce something of importance--like Mérimée, for instance, who wrote excellent pieces in his twentieth year; but that any one at so early an age should have at his command such a comprehensive view, and such deep insight, as to attain such mature judgment as the gentlemen of the _Globe_, is to me something entirely new."
+
+"To you, in your Heath," returned Goethe, "it has not been so easy; and we others also, in Central Germany, have been forced to buy our little wisdom dearly enough. Then we all lead a very isolated miserable sort of life! From the people, properly so called, we derive very little culture. Our talents and men of brains are scattered over the whole of Germany. One is in Vienna, another in Berlin, another in Königsberg, another in Bonn or Düseldorf--all about a hundred miles apart from one another, so that personal contact and personal exchange of thought may be considered as rarities. I feel what this must be, when such men as Alexander von Humboldt come here, and in one single day lead me nearer to what I am seeking and what I require to know than I should have done for years in my own solitary way."
+
+"But now conceive a city like Paris, where the highest talents of a great kingdom are all assembled in a single spot, and by daily intercourse, strife, and emulation, mutually instruct and advance each other; where the best works, both of nature and art, from all the kingdoms of the earth, are open to daily inspection; conceive this metropolis of the world, I say, where every walk over a bridge or across a square recalls some mighty past, and where some historical event is connected with every corner of a street. In addition to all this, conceive not the Paris of a dull, spiritless time, but the Paris of the nineteenth century, in which, during three generations, such men as Molière, Voltaire, Diderot, and the like, have kept up such a current of intellect as cannot be found twice in a single spot in the whole world, and you will comprehend that a man of talent like Ampere, who has grown up amid such abundance, can easily be something in his four-and-twentieth year.
+
+"You said just now," said Goethe, "that you could well understand how any one in his twentieth year could write pieces as good as those of Mérimée. I have nothing to oppose to this; and I am, on the whole, quite of your opinion that good productiveness is easier than good judgment in a youthful man. But, in Germany, one had better not, when so young as Mérimée, attempt to produce anything so mature as he has done in his pieces of _Clara Gazul_. It is true, Schiller was very young when he wrote his _Robbers_, his _Love and Intrigue_, his _Fiesco_; but, to speak the truth, all three pieces are rather the utterances of an extraordinary talent than signs of mature cultivation in the author. This, however, is not Schiller''s fault, but rather the result of the state of culture of his nation, and the great difficulty which we all experience in assisting ourselves on our solitary way.
+
+"On the other hand, take up Béranger. He is the son of poor parents, the descendant of a poor tailor; at one time a poor printer''s apprentice, then placed in some office with a small salary; he has never been to a classical school or university; and yet his songs are so full of mature cultivation, so full of wit and the most refined irony, and there is such artistic perfection and masterly handling of the language that he is the admiration, not only of France, but of all civilized Europe.
+
+"But imagine this same Béranger--instead of being born in Paris, and brought up in this metropolis of the world--the son of a poor tailor in Jena or Weimar, and let him commence his career, in an equally miserable manner, in such small places--then ask yourself what fruit would have been produced by this same tree grown in such a soil and in such an atmosphere.
+
+"Therefore, my good friend, I repeat that, if a talent is to be speedily and happily developed, the great point is that a great deal of intellect and sound culture should be current in a nation.
+
+Source: J. P. Eckermann, Conversations with Goethe, translated by John Oxenford (1850). Public domain. https://www.gutenberg.org/ebooks/11366', datetime('now', '-40 hours')),
+	(15, 5, '"No man but a blockhead ever wrote, except for money"', 'Boswell asks Samuel Johnson in 1776 about a book on Italy. Do you agree with Johnson, or with Boswell?
+
+When I expressed an earnest wish for his remarks on Italy, he said, ''I do not see that I could make a book upon Italy; yet I should be glad to get two hundred pounds, or five hundred pounds, by such a work.'' This shewed both that a journal of his Tour upon the Continent was not wholly out of his contemplation, and that he uniformly adhered to that strange opinion, which his indolent disposition made him utter: ''No man but a blockhead ever wrote, except for money.'' Numerous instances to refute this will occur to all who are versed in the history of literature.
+
+Source: James Boswell, The Life of Samuel Johnson (1791). Public domain. https://www.gutenberg.org/ebooks/1564', datetime('now', '-54 hours'));
+
 INSERT INTO post_categories (post_id, category_id) VALUES
 	(1, (SELECT id FROM categories WHERE name = 'Literary Analysis')),
 	(2, (SELECT id FROM categories WHERE name = 'Recommendations')),
@@ -96,7 +171,14 @@ INSERT INTO post_categories (post_id, category_id) VALUES
 	(6, (SELECT id FROM categories WHERE name = 'Genres')),
 	(7, (SELECT id FROM categories WHERE name = 'Character Studies')),
 	(8, (SELECT id FROM categories WHERE name = 'Recommendations')),
-	(8, (SELECT id FROM categories WHERE name = 'Books'));
+	(8, (SELECT id FROM categories WHERE name = 'Books')),
+	(9, (SELECT id FROM categories WHERE name = 'Author Interviews')),
+	(10, (SELECT id FROM categories WHERE name = 'Author Interviews')),
+	(11, (SELECT id FROM categories WHERE name = 'Author Interviews')),
+	(12, (SELECT id FROM categories WHERE name = 'Author Interviews')),
+	(13, (SELECT id FROM categories WHERE name = 'Author Interviews')),
+	(14, (SELECT id FROM categories WHERE name = 'Author Interviews')),
+	(15, (SELECT id FROM categories WHERE name = 'Author Interviews'));
 
 INSERT INTO comments (id, user_id, post_id, content, created_at) VALUES
 	(1, 2, 1, 'I think the ending is deliberately ambiguous. The author gives us enough evidence for both interpretations.', datetime('now', '-90 minutes')),

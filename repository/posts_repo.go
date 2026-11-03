@@ -56,18 +56,28 @@ func (r postRepository) CreatePost(post m.Post, categoryIDs []int, ctx context.C
 }
 
 func (r postRepository) GetAllPosts(size, offset, userID int, ctx context.Context) ([]m.PostView, error) {
-	return r.getPosts(size, offset, 0, userID, ctx)
+	return r.getPosts(size, offset, 0, userID, m.SortNewest, ctx)
 }
 
-func (r postRepository) GetPostsByCategory(categoryID, size, offset, userID int, ctx context.Context) ([]m.PostView, error) {
-	return r.getPosts(size, offset, categoryID, userID, ctx)
+func (r postRepository) GetPostsByCategory(categoryID, size, offset, userID int, sort m.PostSort, ctx context.Context) ([]m.PostView, error) {
+	return r.getPosts(size, offset, categoryID, userID, sort, ctx)
 }
 
-func (r postRepository) getPosts(size, offset, categoryID, userID int, ctx context.Context) ([]m.PostView, error) {
+var postOrderBy = map[m.PostSort]string{
+	m.SortNewest: "posts.created_at DESC, posts.id DESC",
+	m.SortOldest: "posts.created_at ASC, posts.id ASC",
+	m.SortLikes:  "likes_count DESC, posts.created_at DESC, posts.id DESC",
+}
+
+func (r postRepository) getPosts(size, offset, categoryID, userID int, sort m.PostSort, ctx context.Context) ([]m.PostView, error) {
+	orderBy, ok := postOrderBy[sort]
+	if !ok {
+		return nil, fmt.Errorf("%w: unknown post sort %q", m.ErrInvalidInput, sort)
+	}
 	query := `
-        SELECT posts.id, posts.title, posts.content,
+        SELECT posts.id, posts.title, posts.content, posts.created_at,
                users.username, COUNT(comments.id),
-               (SELECT COUNT(*) FROM post_reactions WHERE post_id = posts.id AND value = 1),
+               (SELECT COUNT(*) FROM post_reactions WHERE post_id = posts.id AND value = 1) AS likes_count,
                (SELECT COUNT(*) FROM post_reactions WHERE post_id = posts.id AND value = -1),
                COALESCE((SELECT value FROM post_reactions WHERE post_id = posts.id AND user_id = ?), 0)
         FROM posts
@@ -78,8 +88,8 @@ func (r postRepository) getPosts(size, offset, categoryID, userID int, ctx conte
             WHERE post_categories.post_id = posts.id
               AND post_categories.category_id = ?
         ))
-        GROUP BY posts.id, posts.title, posts.content, users.username
-        ORDER BY posts.created_at DESC
+        GROUP BY posts.id, posts.title, posts.content, posts.created_at, users.username
+        ORDER BY ` + orderBy + `
         LIMIT ? OFFSET ?
     `
 
@@ -99,6 +109,7 @@ func (r postRepository) getPosts(size, offset, categoryID, userID int, ctx conte
 			&post.ID,
 			&post.Title,
 			&post.Content,
+			&post.CreatedAt,
 			&post.Username,
 			&post.CommentsCount,
 			&post.Reactions.Summary.Likes,
@@ -190,13 +201,13 @@ func (r postRepository) GetCategoriesForPosts(postIDs []int, ctx context.Context
 
 func (r postRepository) GetPostByID(id int, ctx context.Context) (m.PostView, error) {
 	query := `
-        SELECT posts.id, posts.title, posts.content,
+        SELECT posts.id, posts.title, posts.content, posts.created_at,
                users.username, COUNT(comments.id)
         FROM posts
         JOIN users ON posts.user_id = users.id
         LEFT JOIN comments ON comments.post_id = posts.id
         WHERE posts.id = ?
-        GROUP BY posts.id, posts.title, posts.content, users.username
+        GROUP BY posts.id, posts.title, posts.content, posts.created_at, users.username
     `
 
 	var post m.PostView
@@ -205,6 +216,7 @@ func (r postRepository) GetPostByID(id int, ctx context.Context) (m.PostView, er
 		&post.ID,
 		&post.Title,
 		&post.Content,
+		&post.CreatedAt,
 		&post.Username,
 		&post.CommentsCount,
 	)

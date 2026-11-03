@@ -10,11 +10,20 @@ type ForumPageData struct {
 	Pagination PaginationData
 }
 
+type PostSort string
+
+const (
+	SortNewest PostSort = "newest"
+	SortOldest PostSort = "oldest"
+	SortLikes  PostSort = "likes"
+)
+
 type CategoryPageData struct {
 	IsLoggedIn bool
 	Username   string
 	Category   Category
 	Posts      []PostView
+	Sort       PostSort
 	Pagination PaginationData
 }
 
@@ -76,6 +85,7 @@ type PostView struct {
 	Title         string
 	Content       string
 	Username      string
+	CreatedAt     time.Time
 	CommentsCount int
 	Categories    []Category
 	Reactions     ReactionControls

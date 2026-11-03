@@ -20,12 +20,35 @@ func New(dir string) (*Renderer, error) {
 	}
 
 	pageFiles := map[string][]string{
-		"main_page": {"pages/main_page.html", "partials/category_icons.html", "partials/pagination.html", "partials/reaction_controls.html"},
-		"category":  {"pages/category_page.html", "partials/pagination.html", "partials/reaction_controls.html"},
-		"post":      {"pages/post_page.html", "partials/reaction_controls.html"},
-		"login":     {"pages/login_page.html"},
-		"register":  {"pages/register_page.html"},
-		"error":     {"pages/error_page.html"},
+		"main_page": {
+			"pages/main_page.html",
+			"partials/category_icons.html",
+			"partials/pagination.html",
+			"partials/reaction_controls.html",
+			"partials/post_preview.html",
+			"partials/timestamp.html",
+		},
+
+		"category": {
+			"pages/category_page.html",
+			"partials/category_icons.html",
+			"partials/pagination.html",
+			"partials/reaction_controls.html",
+			"partials/post_preview.html",
+			"partials/timestamp.html",
+		},
+
+		"post": {
+			"pages/post_page.html",
+			"partials/reaction_controls.html",
+			"partials/timestamp.html",
+		},
+
+		"login": {"pages/login_page.html"},
+
+		"register": {"pages/register_page.html"},
+
+		"error": {"pages/error_page.html"},
 	}
 
 	pages := make(map[string]*template.Template, len(pageFiles))

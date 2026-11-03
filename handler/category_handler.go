@@ -26,13 +26,17 @@ func (h *CategoryHandler) GetByID(w http.ResponseWriter, r *http.Request) error 
 	if err != nil {
 		return m.ErrInvalidInput
 	}
+	sort, err := helper.GetSortParam(r)
+	if err != nil {
+		return m.ErrInvalidInput
+	}
 	user, loggedIn := r.Context().Value(middleware.AuthUserKey).(m.AuthUser)
 	userID := 0
 	if loggedIn {
 		userID = user.ID
 	}
 
-	category, posts, hasNext, err := h.postService.GetPostsByCategory(categoryID, page, size, userID, r.Context())
+	category, posts, hasNext, err := h.postService.GetPostsByCategory(categoryID, page, size, userID, sort, r.Context())
 	if err != nil {
 		return err
 	}
@@ -46,7 +50,8 @@ func (h *CategoryHandler) GetByID(w http.ResponseWriter, r *http.Request) error 
 		IsLoggedIn: loggedIn,
 		Category:   category,
 		Posts:      posts,
-		Pagination: helper.NewPaginationData("/categories/"+strconv.Itoa(categoryID), page, size, hasNext),
+		Sort:       sort,
+		Pagination: helper.NewPaginationData("/categories/"+strconv.Itoa(categoryID), page, size, sort, hasNext),
 	}
 	if loggedIn {
 		data.Username = user.Username
