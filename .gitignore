@@ -18,6 +18,7 @@
 
 # binaries
 *.out
+*.exe
 out
 
 # our custom stuff to ignore
