@@ -91,23 +91,36 @@ func main() {
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/forum", http.StatusSeeOther)
 	})
-	mux.Handle("GET /login", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(pageHandler.LoginPage)))
-	mux.Handle("GET /register", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(pageHandler.RegisterPage)))
-	mux.Handle("POST /logout", h.GlobalErrorHandler(userHandler.Logout))
-	mux.HandleFunc("POST /forum/account", h.GlobalErrorHandler(userHandler.CreateAccount))
-	mux.HandleFunc("POST /forum/login", h.GlobalErrorHandler(userHandler.Login))
+	///  service pages
 	mux.HandleFunc("GET /health", h.HealthCheck)
 	mux.Handle("GET /error", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(pageHandler.ErrorPage)))
+
+	///  auth pages
+	mux.Handle("GET /login", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(pageHandler.LoginPage)))
+	mux.Handle("GET /register", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(pageHandler.RegisterPage)))
+
+	///  auth actions
+	mux.HandleFunc("POST /forum/account", h.GlobalErrorHandler(userHandler.CreateAccount))
+	mux.HandleFunc("POST /forum/login", h.GlobalErrorHandler(userHandler.Login))
+	mux.Handle("POST /logout", h.GlobalErrorHandler(userHandler.Logout))
+
+	///  posts
 	mux.Handle("GET /forum", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetAllPosts)))
 	mux.Handle("GET /search", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.Search)))
+	mux.Handle("GET /posts/{id}", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetPost)))
 	mux.Handle("POST /posts", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.CreatePost)))
+	mux.Handle("POST /posts/{id}/comments", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.CreateComment)))
+
+	///  categories
 	mux.HandleFunc("GET /categories", h.GlobalErrorHandler(categoryHandler.GetAll))
 	mux.Handle("GET /categories/{categoryID}", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(categoryHandler.GetByID)))
-	mux.Handle("GET /posts/{id}", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetPost)))
-	mux.Handle("POST /posts/{id}/comments", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.CreateComment)))
+
+	///  reactions
 	mux.Handle("POST /like", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Like)))
 	mux.Handle("POST /dislike", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Dislike)))
 	mux.Handle("POST /unreact", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Unreact)))
+
+	///  profile
 	mux.Handle("GET /profile", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(userHandler.ProfilePage)))
 	mux.Handle("POST /profile/update", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(userHandler.UpdateProfile)))
 	mux.Handle("POST /profile/password", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(userHandler.ChangePassword)))
