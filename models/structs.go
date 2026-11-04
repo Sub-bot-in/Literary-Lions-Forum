@@ -31,6 +31,7 @@ type SearchPageData struct {
 	IsLoggedIn bool
 	Username   string
 	Query      string
+	Exact      bool
 	Searched   bool
 	Posts      []PostView
 	Sort       PostSort

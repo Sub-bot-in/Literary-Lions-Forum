@@ -283,6 +283,19 @@ a {
     background: white;
 }
 
+.search-form .search-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    font-weight: normal;
+    white-space: nowrap;
+}
+
+.search-form .search-option input {
+    flex: none;
+}
+
 .search-form input:focus {
     outline: none;
     border-color: #c89b3c;

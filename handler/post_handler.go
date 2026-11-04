@@ -109,6 +109,7 @@ func (h *PostHandler) Search(w http.ResponseWriter, r *http.Request) error {
 	data := m.SearchPageData{
 		IsLoggedIn: loggedIn,
 		Query:      r.URL.Query().Get("q"),
+		Exact:      helper.IsExactSearch(r),
 		Searched:   len(terms) > 0,
 		Sort:       sort,
 	}

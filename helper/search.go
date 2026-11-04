@@ -19,9 +19,16 @@ func GetSearchTerms(r *http.Request) ([]string, error) {
 	}
 
 	terms := strings.Fields(query)
+	if IsExactSearch(r) && len(terms) > 0 {
+		return []string{strings.Join(terms, " ")}, nil
+	}
 	if len(terms) > maxSearchTerms {
 		return nil, errors.New("Too many search words (10 max)")
 	}
 
 	return terms, nil
+}
+
+func IsExactSearch(r *http.Request) bool {
+	return r.URL.Query().Get("exact") == "1"
 }
