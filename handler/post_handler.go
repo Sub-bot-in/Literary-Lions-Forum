@@ -74,7 +74,7 @@ func (h *PostHandler) GetAllPosts(w http.ResponseWriter, r *http.Request) error 
 		IsLoggedIn: loggedIn,
 		Posts:      posts,
 		Categories: categories,
-		Pagination: helper.NewPaginationData("/forum", page, size, m.SortNewest, hasNext),
+		Pagination: helper.NewPaginationData("/forum", r.URL.Query(), page, size, hasNext),
 	}
 
 	if loggedIn {
@@ -88,6 +88,10 @@ func (h *PostHandler) Search(w http.ResponseWriter, r *http.Request) error {
 	ctx := r.Context()
 
 	page, size, err := helper.GetPaginationParams(r)
+	if err != nil {
+		return m.ErrInvalidInput
+	}
+	sort, err := helper.GetSortParam(r)
 	if err != nil {
 		return m.ErrInvalidInput
 	}
@@ -106,13 +110,14 @@ func (h *PostHandler) Search(w http.ResponseWriter, r *http.Request) error {
 		IsLoggedIn: loggedIn,
 		Query:      r.URL.Query().Get("q"),
 		Searched:   len(terms) > 0,
+		Sort:       sort,
 	}
 	if loggedIn {
 		data.Username = user.Username
 	}
 
 	if data.Searched {
-		posts, err := h.service.SearchPosts(terms, page, size, userID, ctx)
+		posts, hasNext, err := h.service.SearchPosts(terms, page, size, userID, sort, ctx)
 		if err != nil {
 			return err
 		}
@@ -123,6 +128,7 @@ func (h *PostHandler) Search(w http.ResponseWriter, r *http.Request) error {
 			posts[i].Reactions.ReturnTo = r.URL.RequestURI()
 		}
 		data.Posts = posts
+		data.Pagination = helper.NewPaginationData("/search", r.URL.Query(), page, size, hasNext)
 	}
 
 	return renderPage(w, h.renderer, "search", data)

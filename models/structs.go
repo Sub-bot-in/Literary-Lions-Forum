@@ -33,6 +33,8 @@ type SearchPageData struct {
 	Query      string
 	Searched   bool
 	Posts      []PostView
+	Sort       PostSort
+	Pagination PaginationData
 }
 
 type PaginationData struct {

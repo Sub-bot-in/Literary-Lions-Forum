@@ -51,7 +51,7 @@ func (h *CategoryHandler) GetByID(w http.ResponseWriter, r *http.Request) error 
 		Category:   category,
 		Posts:      posts,
 		Sort:       sort,
-		Pagination: helper.NewPaginationData("/categories/"+strconv.Itoa(categoryID), page, size, sort, hasNext),
+		Pagination: helper.NewPaginationData("/categories/"+strconv.Itoa(categoryID), r.URL.Query(), page, size, hasNext),
 	}
 	if loggedIn {
 		data.Username = user.Username

@@ -48,7 +48,7 @@ func GetSortParam(r *http.Request) (m.PostSort, error) {
 	}
 }
 
-func NewPaginationData(path string, page, size int, sort m.PostSort, hasNext bool) m.PaginationData {
+func NewPaginationData(path string, query url.Values, page, size int, hasNext bool) m.PaginationData {
 	pagination := m.PaginationData{
 		Page:        page,
 		HasPrevious: page > 1,
@@ -56,20 +56,20 @@ func NewPaginationData(path string, page, size int, sort m.PostSort, hasNext boo
 	}
 
 	if pagination.HasPrevious {
-		pagination.PreviousURL = paginationURL(path, page-1, size, sort)
+		pagination.PreviousURL = paginationURL(path, query, page-1, size)
 	}
 	if hasNext {
-		pagination.NextURL = paginationURL(path, page+1, size, sort)
+		pagination.NextURL = paginationURL(path, query, page+1, size)
 	}
 	return pagination
 }
 
-func paginationURL(path string, page, size int, sort m.PostSort) string {
-	query := url.Values{}
-	query.Set("page", strconv.Itoa(page))
-	query.Set("size", strconv.Itoa(size))
-	if sort != m.SortNewest {
-		query.Set("sort", string(sort))
+func paginationURL(path string, query url.Values, page, size int) string {
+	pageQuery := url.Values{}
+	for key, values := range query {
+		pageQuery[key] = values
 	}
-	return path + "?" + query.Encode()
+	pageQuery.Set("page", strconv.Itoa(page))
+	pageQuery.Set("size", strconv.Itoa(size))
+	return path + "?" + pageQuery.Encode()
 }

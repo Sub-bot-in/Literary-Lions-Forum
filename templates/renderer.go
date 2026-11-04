@@ -41,6 +41,7 @@ func New(dir string) (*Renderer, error) {
 		"search": {
 			"pages/search_page.html",
 			"partials/category_icons.html",
+			"partials/pagination.html",
 			"partials/reaction_controls.html",
 			"partials/post_preview.html",
 			"partials/timestamp.html",

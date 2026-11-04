@@ -12,6 +12,14 @@
         <form action="/search" method="get" class="search-form">
             <label for="search-query">Words</label>
             <input type="search" id="search-query" name="q" value="{{.Query}}" maxlength="200" placeholder="dark tower">
+            {{if .IsLoggedIn}}
+            <label for="sort">Sort by</label>
+            <select id="sort" name="sort">
+                <option value="newest" {{if eq .Sort "newest"}}selected{{end}}>Newest first</option>
+                <option value="oldest" {{if eq .Sort "oldest"}}selected{{end}}>Oldest first</option>
+                <option value="likes" {{if eq .Sort "likes"}}selected{{end}}>Most liked</option>
+            </select>
+            {{end}}
             <button type="submit" class="button button-primary">Search</button>
         </form>
 
@@ -26,6 +34,8 @@
             </div>
             {{end}}
         </div>
+
+        {{template "pagination" .Pagination}}
         {{end}}
     </section>
 {{end}}

@@ -63,8 +63,8 @@ func (r postRepository) GetPostsByCategory(categoryID, size, offset, userID int,
 	return r.getPosts(size, offset, categoryID, userID, sort, nil, ctx)
 }
 
-func (r postRepository) SearchPosts(terms []string, size, offset, userID int, ctx context.Context) ([]m.PostView, error) {
-	return r.getPosts(size, offset, 0, userID, m.SortNewest, terms, ctx)
+func (r postRepository) SearchPosts(terms []string, size, offset, userID int, sort m.PostSort, ctx context.Context) ([]m.PostView, error) {
+	return r.getPosts(size, offset, 0, userID, sort, terms, ctx)
 }
 
 func searchConditions(terms []string) (string, []any) {
