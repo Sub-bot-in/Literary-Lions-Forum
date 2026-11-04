@@ -4,12 +4,6 @@ import (
 	"errors"
 )
 
-type AppError struct {
-	Status  int
-	Message string
-	Err     error
-}
-
 var (
 	ErrUserNotFound       = errors.New("user not found")
 	ErrInvalidCredentials = errors.New("invalid credentials")
@@ -22,4 +16,6 @@ var (
 	ErrCategoryNotFound   = errors.New("category not found")
 	ErrPostNotFound       = errors.New("post not found")
 	ErrCommentNotFound    = errors.New("comment not found")
+	ErrPageNotFound       = errors.New("page not found")
+	ErrMethodNotAllowed   = errors.New("method not allowed")
 )

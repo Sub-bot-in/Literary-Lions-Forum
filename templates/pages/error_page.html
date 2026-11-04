@@ -5,5 +5,9 @@
   <h1>{{.Code}}</h1>
   <h2>{{.Title}}</h2>
   <p>{{.Message}}</p>
+  <div class="error-page-actions">
+    {{if eq .Code 401}}<a href="/login" class="button button-primary">Log in</a>{{end}}
+    <a href="/forum" class="button button-secondary">Back to forum</a>
+  </div>
 </div>
 {{end}}
