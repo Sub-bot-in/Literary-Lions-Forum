@@ -73,17 +73,40 @@ a {
 }
 
 .login-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
     color: #d7d2c9;
 
     font-size: 14px;
 
     white-space: nowrap;
 
-
 }
 
-.login-status:hover {
-    text-decoration: underline;
+.user-icon {
+    width: 20px;
+    height: 20px;
+}
+
+.settings-menu {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.settings-menu summary {
+    list-style: none;
+}
+
+.settings-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.settings-menu-content {
+    display: flex;
+    gap: 10px;
 }
 
 /* ================= BUTTONS ================= */
