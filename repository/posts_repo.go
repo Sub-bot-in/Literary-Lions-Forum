@@ -56,11 +56,36 @@ func (r postRepository) CreatePost(post m.Post, categoryIDs []int, ctx context.C
 }
 
 func (r postRepository) GetAllPosts(size, offset, userID int, ctx context.Context) ([]m.PostView, error) {
-	return r.getPosts(size, offset, 0, userID, m.SortNewest, ctx)
+	return r.getPosts(size, offset, 0, userID, m.SortNewest, m.SearchQuery{}, ctx)
 }
 
 func (r postRepository) GetPostsByCategory(categoryID, size, offset, userID int, sort m.PostSort, ctx context.Context) ([]m.PostView, error) {
-	return r.getPosts(size, offset, categoryID, userID, sort, ctx)
+	return r.getPosts(size, offset, categoryID, userID, sort, m.SearchQuery{}, ctx)
+}
+
+func (r postRepository) SearchPosts(query m.SearchQuery, size, offset, userID int, sort m.PostSort, ctx context.Context) ([]m.PostView, error) {
+	return r.getPosts(size, offset, 0, userID, sort, query, ctx)
+}
+
+const (
+	wordCondition  = ` AND (posts.title LIKE ? OR posts.content LIKE ?)`
+	exactCondition = ` AND (instr(posts.title, ?) > 0 OR instr(posts.content, ?) > 0)`
+)
+
+func searchConditions(query m.SearchQuery) (string, []any) {
+	var sql strings.Builder
+	var args []any
+	for _, term := range query.Terms {
+		if query.Exact {
+			sql.WriteString(exactCondition)
+			args = append(args, term, term)
+		} else {
+			sql.WriteString(wordCondition)
+			pattern := "%" + term + "%"
+			args = append(args, pattern, pattern)
+		}
+	}
+	return sql.String(), args
 }
 
 var postOrderBy = map[m.PostSort]string{
@@ -69,11 +94,12 @@ var postOrderBy = map[m.PostSort]string{
 	m.SortLikes:  "likes_count DESC, posts.created_at DESC, posts.id DESC",
 }
 
-func (r postRepository) getPosts(size, offset, categoryID, userID int, sort m.PostSort, ctx context.Context) ([]m.PostView, error) {
+func (r postRepository) getPosts(size, offset, categoryID, userID int, sort m.PostSort, search m.SearchQuery, ctx context.Context) ([]m.PostView, error) {
 	orderBy, ok := postOrderBy[sort]
 	if !ok {
 		return nil, fmt.Errorf("%w: unknown post sort %q", m.ErrInvalidInput, sort)
 	}
+	searchSQL, searchArgs := searchConditions(search)
 	query := `
         SELECT posts.id, posts.title, posts.content, posts.created_at,
                users.username, COUNT(comments.id),
@@ -87,13 +113,16 @@ func (r postRepository) getPosts(size, offset, categoryID, userID int, sort m.Po
             SELECT 1 FROM post_categories
             WHERE post_categories.post_id = posts.id
               AND post_categories.category_id = ?
-        ))
+        ))` + searchSQL + `
         GROUP BY posts.id, posts.title, posts.content, posts.created_at, users.username
         ORDER BY ` + orderBy + `
         LIMIT ? OFFSET ?
     `
 
-	rows, err := r.db.QueryContext(ctx, query, userID, categoryID, categoryID, size, offset)
+	args := append([]any{userID, categoryID, categoryID}, searchArgs...)
+	args = append(args, size, offset)
+
+	rows, err := r.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("%w: failed to get posts: %w", m.ErrInternalIssue, err)
 	}

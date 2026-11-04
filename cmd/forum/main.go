@@ -99,6 +99,7 @@ func main() {
 	mux.HandleFunc("GET /health", h.HealthCheck)
 	mux.Handle("GET /error", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(pageHandler.ErrorPage)))
 	mux.Handle("GET /forum", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetAllPosts)))
+	mux.Handle("GET /search", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.Search)))
 	mux.Handle("POST /posts", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.CreatePost)))
 	mux.HandleFunc("GET /categories", h.GlobalErrorHandler(categoryHandler.GetAll))
 	mux.Handle("GET /categories/{categoryID}", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(categoryHandler.GetByID)))

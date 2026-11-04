@@ -25,6 +25,10 @@
                 <a href="/forum#recent-posts">Recent Posts</a>
             </nav>
 
+            <form action="/search" method="get" class="header-search" role="search">
+                <input type="search" name="q" maxlength="200" placeholder="Search posts" aria-label="Search posts">
+            </form>
+
             <div class="authentication">
 
                 {{if .IsLoggedIn}}

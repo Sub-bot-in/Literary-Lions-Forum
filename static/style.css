@@ -72,6 +72,30 @@ a {
     gap: 10px;
 }
 
+.header-search input {
+    width: 180px;
+
+    padding: 8px 12px;
+
+    border: 1px solid #49433b;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    color: white;
+    background: #3a362f;
+}
+
+.header-search input::placeholder {
+    color: #a39d93;
+}
+
+.header-search input:focus {
+    outline: none;
+    border-color: #c89b3c;
+}
+
 .login-status {
     display: flex;
     align-items: center;
@@ -251,6 +275,76 @@ a {
     align-items: center;
     gap: 10px;
     margin-bottom: 18px;
+}
+
+.search-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.search-form label {
+    font-size: 14px;
+    font-weight: bold;
+
+    color: #49433b;
+}
+
+.search-form input[type="search"],
+.search-form select,
+.search-form .button {
+    box-sizing: border-box;
+    height: 38px;
+}
+
+.search-form input[type="search"],
+.search-form select {
+    padding: 0 12px;
+
+    border: 1px solid #d7d2c9;
+    border-radius: 7px;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    color: #292621;
+    background: white;
+}
+
+.search-form input[type="search"] {
+    flex: 1;
+}
+
+.search-form select {
+    cursor: pointer;
+}
+
+.search-form input[type="search"]:focus,
+.search-form select:focus {
+    outline: none;
+    border-color: #c89b3c;
+    box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.12);
+}
+
+.search-form .search-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    font-weight: normal;
+    white-space: nowrap;
+
+    cursor: pointer;
+}
+
+.search-form .search-option input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+
+    accent-color: #c89b3c;
+    cursor: pointer;
 }
 
 /* ================= CATEGORIES ================= */

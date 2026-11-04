@@ -107,6 +107,27 @@ func (s *PostService) GetAllPosts(page, size, userID int, ctx context.Context) (
 	return posts, hasNext, nil
 }
 
+func (s *PostService) SearchPosts(query m.SearchQuery, page, size, userID int, sort m.PostSort, ctx context.Context) ([]m.PostView, bool, error) {
+	offset, err := paginationOffset(page, size)
+	if err != nil {
+		return nil, false, err
+	}
+	if sort != m.SortNewest && userID == 0 {
+		return nil, false, m.ErrUnauthorized
+	}
+	const EXTRA_POST = 1
+	posts, err := s.repo.SearchPosts(query, size+EXTRA_POST, offset, userID, sort, ctx)
+	if err != nil {
+		return nil, false, err
+	}
+
+	hasNext := len(posts) > size
+	if hasNext {
+		posts = posts[:size]
+	}
+	return posts, hasNext, nil
+}
+
 func paginationOffset(page, size int) (int, error) {
 	if page < 1 || size < 1 || size > 100 {
 		return 0, m.ErrInvalidInput

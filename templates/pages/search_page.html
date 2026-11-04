@@ -1,0 +1,45 @@
+{{define "title"}}Search || Literary Lions{{end}}
+
+{{define "content"}}
+    <section class="forum-header">
+        <div>
+            <h1>Search</h1>
+            <p>Find posts by words in the title or text.</p>
+        </div>
+    </section>
+
+    <section class="forum-section">
+        <form action="/search" method="get" class="search-form">
+            <label for="search-query">Words</label>
+            <input type="search" id="search-query" name="q" value="{{.Query}}" maxlength="200" placeholder="dark tower">
+            <label class="search-option">
+                <input type="checkbox" name="exact" value="1" {{if .Exact}}checked{{end}}>
+                Exact match
+            </label>
+            {{if .IsLoggedIn}}
+            <label for="sort">Sort by</label>
+            <select id="sort" name="sort">
+                <option value="newest" {{if eq .Sort "newest"}}selected{{end}}>Newest first</option>
+                <option value="oldest" {{if eq .Sort "oldest"}}selected{{end}}>Oldest first</option>
+                <option value="likes" {{if eq .Sort "likes"}}selected{{end}}>Most liked</option>
+            </select>
+            {{end}}
+            <button type="submit" class="button button-primary">Search</button>
+        </form>
+
+        {{if .Searched}}
+        <div class="posts-list">
+            {{range .Posts}}
+                {{template "single_post_view" .}}
+            {{else}}
+            <div class="empty-state">
+                <h3>No posts found</h3>
+                <p>Try other words.</p>
+            </div>
+            {{end}}
+        </div>
+
+        {{template "pagination" .Pagination}}
+        {{end}}
+    </section>
+{{end}}
