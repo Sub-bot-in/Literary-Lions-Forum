@@ -80,50 +80,60 @@ func main() {
 	categoryHandler := h.NewCategoryHandler(categoryService, postService, renderer)
 	pageHandler := h.NewPageHandler(renderer)
 	reactionHandler := h.NewReactionHandler(reactionService)
+	errorHandler := h.NewErrorHandler(renderer)
+
+	page := func(handler h.AppHandler) http.Handler {
+		return middleware.OptionalAuthMiddleware(sessionService, errorHandler.Page(handler))
+	}
+	authPage := func(handler h.AppHandler) http.Handler {
+		return middleware.AuthMiddleware(sessionService, errorHandler.Page(handler))
+	}
 
 	// routes and middleware
 	mux := http.NewServeMux()
 
 	staticHandler := http.FileServer(http.Dir("./static"))
 
-	mux.Handle("/static/", http.StripPrefix("/static/", staticHandler))
+	mux.Handle("GET /static/", http.StripPrefix("/static/", staticHandler))
+	mux.Handle("GET /static/{$}", page(h.NotFound))
 
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/forum", http.StatusSeeOther)
 	})
+	mux.Handle("GET /", page(h.NotFound))
+	mux.Handle("POST /", page(h.MethodNotAllowed))
 	///  service pages
 	mux.HandleFunc("GET /health", h.HealthCheck)
-	mux.Handle("GET /error", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(pageHandler.ErrorPage)))
 
 	///  auth pages
-	mux.Handle("GET /login", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(pageHandler.LoginPage)))
-	mux.Handle("GET /register", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(pageHandler.RegisterPage)))
+	mux.Handle("GET /login", page(pageHandler.LoginPage))
+	mux.Handle("GET /register", page(pageHandler.RegisterPage))
 
 	///  auth actions
-	mux.HandleFunc("POST /forum/account", h.GlobalErrorHandler(userHandler.CreateAccount))
-	mux.HandleFunc("POST /forum/login", h.GlobalErrorHandler(userHandler.Login))
-	mux.Handle("POST /logout", h.GlobalErrorHandler(userHandler.Logout))
+	mux.Handle("POST /forum/account", h.PlainText(userHandler.CreateAccount))
+	mux.Handle("POST /forum/login", h.PlainText(userHandler.Login))
+	mux.Handle("POST /logout", errorHandler.Page(userHandler.Logout))
 
 	///  posts
-	mux.Handle("GET /forum", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetAllPosts)))
-	mux.Handle("GET /search", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.Search)))
-	mux.Handle("GET /posts/{id}", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.GetPost)))
-	mux.Handle("POST /posts", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.CreatePost)))
-	mux.Handle("POST /posts/{id}/comments", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(postHandler.CreateComment)))
+	mux.Handle("GET /forum", page(postHandler.GetAllPosts))
+	mux.Handle("GET /search", page(postHandler.Search))
+	mux.Handle("GET /posts/{id}", page(postHandler.GetPost))
+	mux.Handle("POST /posts", authPage(postHandler.CreatePost))
+	mux.Handle("POST /posts/{id}/comments", authPage(postHandler.CreateComment))
 
 	///  categories
-	mux.HandleFunc("GET /categories", h.GlobalErrorHandler(categoryHandler.GetAll))
-	mux.Handle("GET /categories/{categoryID}", middleware.OptionalAuthMiddleware(sessionService, h.GlobalErrorHandler(categoryHandler.GetByID)))
+	mux.Handle("GET /categories", h.PlainText(categoryHandler.GetAll))
+	mux.Handle("GET /categories/{categoryID}", page(categoryHandler.GetByID))
 
 	///  reactions
-	mux.Handle("POST /like", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Like)))
-	mux.Handle("POST /dislike", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Dislike)))
-	mux.Handle("POST /unreact", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(reactionHandler.Unreact)))
+	mux.Handle("POST /like", authPage(reactionHandler.Like))
+	mux.Handle("POST /dislike", authPage(reactionHandler.Dislike))
+	mux.Handle("POST /unreact", authPage(reactionHandler.Unreact))
 
 	///  profile
-	mux.Handle("GET /profile", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(userHandler.ProfilePage)))
-	mux.Handle("POST /profile/update", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(userHandler.UpdateProfile)))
-	mux.Handle("POST /profile/password", middleware.AuthMiddleware(sessionService, h.GlobalErrorHandler(userHandler.ChangePassword)))
+	mux.Handle("GET /profile", authPage(userHandler.ProfilePage))
+	mux.Handle("POST /profile/update", authPage(userHandler.UpdateProfile))
+	mux.Handle("POST /profile/password", authPage(userHandler.ChangePassword))
 
 	// configure server
 	srv := &http.Server{
