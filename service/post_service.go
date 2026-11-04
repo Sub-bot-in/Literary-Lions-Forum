@@ -107,7 +107,7 @@ func (s *PostService) GetAllPosts(page, size, userID int, ctx context.Context) (
 	return posts, hasNext, nil
 }
 
-func (s *PostService) SearchPosts(terms []string, page, size, userID int, sort m.PostSort, ctx context.Context) ([]m.PostView, bool, error) {
+func (s *PostService) SearchPosts(query m.SearchQuery, page, size, userID int, sort m.PostSort, ctx context.Context) ([]m.PostView, bool, error) {
 	offset, err := paginationOffset(page, size)
 	if err != nil {
 		return nil, false, err
@@ -116,7 +116,7 @@ func (s *PostService) SearchPosts(terms []string, page, size, userID int, sort m
 		return nil, false, m.ErrUnauthorized
 	}
 	const EXTRA_POST = 1
-	posts, err := s.repo.SearchPosts(terms, size+EXTRA_POST, offset, userID, sort, ctx)
+	posts, err := s.repo.SearchPosts(query, size+EXTRA_POST, offset, userID, sort, ctx)
 	if err != nil {
 		return nil, false, err
 	}

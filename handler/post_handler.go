@@ -95,7 +95,7 @@ func (h *PostHandler) Search(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return m.ErrInvalidInput
 	}
-	terms, err := helper.GetSearchTerms(r)
+	query, err := helper.GetSearchQuery(r)
 	if err != nil {
 		return m.ErrInvalidInput
 	}
@@ -109,8 +109,8 @@ func (h *PostHandler) Search(w http.ResponseWriter, r *http.Request) error {
 	data := m.SearchPageData{
 		IsLoggedIn: loggedIn,
 		Query:      r.URL.Query().Get("q"),
-		Exact:      helper.IsExactSearch(r),
-		Searched:   len(terms) > 0,
+		Exact:      query.Exact,
+		Searched:   len(query.Terms) > 0,
 		Sort:       sort,
 	}
 	if loggedIn {
@@ -118,7 +118,7 @@ func (h *PostHandler) Search(w http.ResponseWriter, r *http.Request) error {
 	}
 
 	if data.Searched {
-		posts, hasNext, err := h.service.SearchPosts(terms, page, size, userID, sort, ctx)
+		posts, hasNext, err := h.service.SearchPosts(query, page, size, userID, sort, ctx)
 		if err != nil {
 			return err
 		}

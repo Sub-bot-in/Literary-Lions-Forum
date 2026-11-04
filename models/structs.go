@@ -27,6 +27,11 @@ type CategoryPageData struct {
 	Pagination PaginationData
 }
 
+type SearchQuery struct {
+	Terms []string
+	Exact bool
+}
+
 type SearchPageData struct {
 	IsLoggedIn bool
 	Username   string
