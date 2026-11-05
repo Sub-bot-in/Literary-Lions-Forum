@@ -18,4 +18,5 @@ var (
 	ErrCommentNotFound    = errors.New("comment not found")
 	ErrPageNotFound       = errors.New("page not found")
 	ErrMethodNotAllowed   = errors.New("method not allowed")
+	ErrForbidden          = errors.New("forbidden")
 )
