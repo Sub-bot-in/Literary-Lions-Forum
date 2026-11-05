@@ -172,3 +172,4 @@ Docker uses a separate database from a local `forum.db` file. The first Docker s
 - `PORT` sets the server port. If not specified, it defaults to `8080`.
 - `APP_URL` sets the address the server listens on. If not specified, it defaults to `0.0.0.0` (all network interfaces).
 - `DB_PATH` sets the SQLite database file path. If not specified, it defaults to `forum.db`. Docker sets it to `/data/forum.db`.
+- `RATE_LIMIT` turns off the per-IP rate limiter when set to `off`. If not specified, or set to any other value, the limiter is on: 10 requests per second with a burst of 20. Files in `/static/` are never limited.

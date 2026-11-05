@@ -92,11 +92,6 @@ func main() {
 	// routes and middleware
 	mux := http.NewServeMux()
 
-	staticHandler := http.FileServer(http.Dir("./static"))
-
-	mux.Handle("GET /static/", http.StripPrefix("/static/", staticHandler))
-	mux.Handle("GET /static/{$}", page(h.NotFound))
-
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/forum", http.StatusSeeOther)
 	})
@@ -135,9 +130,24 @@ func main() {
 	mux.Handle("POST /profile/update", authPage(userHandler.UpdateProfile))
 	mux.Handle("POST /profile/password", authPage(userHandler.ChangePassword))
 
+	var app http.Handler = mux
+	if os.Getenv("RATE_LIMIT") == "off" {
+		log.Println("Rate limiter is off (RATE_LIMIT=off)")
+	} else {
+		app = middleware.RateLimit(mux)
+	}
+
+	root := http.NewServeMux()
+
+	staticHandler := http.FileServer(http.Dir("./static"))
+
+	root.Handle("GET /static/", http.StripPrefix("/static/", staticHandler))
+	root.Handle("GET /static/{$}", app)
+	root.Handle("/", app)
+
 	// configure server
 	srv := &http.Server{
-		Handler:      mux,
+		Handler:      root,
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
 		IdleTimeout:  60 * time.Second,
