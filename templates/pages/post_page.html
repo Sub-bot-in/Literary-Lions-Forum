@@ -82,6 +82,7 @@
             const textarea = document.getElementById("content");
 
             textarea.value += "@" + username + " ";
+            textarea.dispatchEvent(new Event("input"));
             textarea.scrollIntoView({ behavior: "smooth", block: "center" });
             textarea.focus();
         }
