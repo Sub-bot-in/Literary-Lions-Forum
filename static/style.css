@@ -943,7 +943,7 @@ a {
     color: #49433b;
 }
 
-.form-group input,
+.form-group input:not([type="checkbox"]),
 .form-group textarea {
     width: 100%;
     box-sizing: border-box;
@@ -960,7 +960,7 @@ a {
     background: #faf9f7;
 }
 
-.form-group input:focus,
+.form-group input:not([type="checkbox"]):focus,
 .form-group textarea:focus {
     outline: none;
 
@@ -973,6 +973,25 @@ a {
 .form-group textarea {
     min-height: 120px;
     resize: vertical;
+}
+
+.form-group .checkbox-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-weight: normal;
+
+    cursor: pointer;
+}
+
+.form-group .checkbox-option input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+
+    accent-color: #c89b3c;
+    cursor: pointer;
 }
 
 .form-actions {
