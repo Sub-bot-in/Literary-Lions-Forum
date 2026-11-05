@@ -76,6 +76,10 @@ func NotFound(http.ResponseWriter, *http.Request) error {
 	return m.ErrPageNotFound
 }
 
+func Forbidden(http.ResponseWriter, *http.Request) error {
+	return m.ErrForbidden
+}
+
 func MethodNotAllowed(w http.ResponseWriter, _ *http.Request) error {
 	w.Header().Set("Allow", "GET, HEAD")
 	return m.ErrMethodNotAllowed
@@ -95,6 +99,8 @@ func statusAndMessage(err error) (int, string) {
 		return http.StatusNotFound, "comment not found"
 	case errors.Is(err, m.ErrMethodNotAllowed):
 		return http.StatusMethodNotAllowed, "method not allowed"
+	case errors.Is(err, m.ErrForbidden):
+		return http.StatusForbidden, "cross-origin request blocked"
 	case errors.Is(err, m.ErrInvalidCredentials):
 		return http.StatusUnauthorized, "invalid email or password"
 	case errors.Is(err, m.ErrUnauthorized),

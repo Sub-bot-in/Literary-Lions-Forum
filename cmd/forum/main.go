@@ -145,9 +145,12 @@ func main() {
 	root.Handle("GET /static/{$}", app)
 	root.Handle("/", app)
 
+	csrf := http.NewCrossOriginProtection()
+	csrf.SetDenyHandler(page(h.Forbidden))
+
 	// configure server
 	srv := &http.Server{
-		Handler:      root,
+		Handler:      csrf.Handler(root),
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
 		IdleTimeout:  60 * time.Second,
