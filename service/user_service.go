@@ -77,6 +77,10 @@ func (s *UserService) ValidateRegistration(user m.UserRegisterInput, ctx context
 		return fmt.Errorf("%w: password must be at least 8 characters", m.ErrBadRequest)
 	}
 
+    if len(user.Password) > 64 {
+		return fmt.Errorf("%w: password must be less than 64 characters", m.ErrBadRequest)
+	}
+
 	_, err = s.repo.FindUserByEmail(user.Email, ctx)
 
 	if err == nil {
