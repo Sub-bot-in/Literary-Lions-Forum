@@ -77,7 +77,7 @@ func (s *UserService) ValidateRegistration(user m.UserRegisterInput, ctx context
 		return fmt.Errorf("%w: password must be at least 8 characters", m.ErrBadRequest)
 	}
 
-    if len(user.Password) > 64 {
+	if len(user.Password) > 64 {
 		return fmt.Errorf("%w: password must be less than 64 characters", m.ErrBadRequest)
 	}
 
@@ -171,9 +171,9 @@ func (s *UserService) ChangePassword(
 		return fmt.Errorf("%w: current password is incorrect", m.ErrBadRequest)
 	}
 
-    if currentPassword == newPassword {
-        return fmt.Errorf("%w: new password must be different from the current password", m.ErrBadRequest)
-    }
+	if currentPassword == newPassword {
+		return fmt.Errorf("%w: new password must be different from the current password", m.ErrBadRequest)
+	}
 
 	if len(newPassword) < 8 {
 		return fmt.Errorf("%w: password must be at least 8 characters", m.ErrBadRequest)
